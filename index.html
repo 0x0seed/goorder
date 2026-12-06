@@ -25,6 +25,7 @@
     button.success { background: #059669; color: #fff; }
     button.warn { background: #d97706; color: #fff; }
     button.indigo { background: #4f46e5; color: #fff; }
+    button.danger { background: #dc2626; color: #fff; }
     button.move-btn {
       background: #e2e8f0; color: #1e293b; padding: 4px 7px; font-size: 11px; border-radius: 4px;
     }
@@ -160,8 +161,8 @@
     <div class="controls">
       <input type="date" id="orderDate" />
       <input type="text" id="sheetNameInput" placeholder="시트명 (예: 12월_기본)" style="width:150px;" />
-      <button class="success" onclick="saveToSheet()">💾 시트저장</button>
-      <button class="indigo" onclick="openSheetLoadModal()">📥 시트불러오기/적용</button>
+      <button class="success" onclick="saveToSheet()">💾 시트저장/수정</button>
+      <button class="indigo" onclick="openSheetLoadModal()">📥 시트관리/적용</button>
       <button class="primary" onclick="openItemManager()">품목추가/삭제</button>
       <button class="indigo" onclick="openSummaryModal()">요약</button>
       <button onclick="copyYesterday()">전일복사</button>
@@ -177,10 +178,11 @@
     <div class="grid-4" id="board"></div>
   </div>
 
-  <!-- 시트 불러오기 / 적용 모달 -->
+  <!-- 시트 관리 / 불러오기 / 이름변경 / 삭제 모달 -->
   <div class="modal-backdrop" id="sheetLoadModal">
-    <div class="modal" style="max-width:520px;">
-      <h3>구글 시트 템플릿 / 기록 불러오기 및 적용</h3>
+    <div class="modal" style="max-width:560px;">
+      <h3>구글 시트 템플릿 관리 및 적용</h3>
+
       <div class="modal-section">
         <h4>1. 저장된 시트 목록에서 선택</h4>
         <div style="display:flex; gap:8px; margin-bottom:8px;">
@@ -191,15 +193,21 @@
           <option value="">-- 시트 목록을 불러오거나 아래에 직접 입력하세요 --</option>
         </select>
 
-        <h4>2. 적용할 시트 이름</h4>
-        <div style="display:flex; gap:8px;">
-          <input type="text" id="loadTargetSheetName" style="flex:1;" placeholder="예: 12월_기본 또는 2026-12-06_고척드림마트" />
+        <h4>2. 불러오기 / 내용 수정(덮어쓰기)</h4>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
+          <input type="text" id="loadTargetSheetName" style="flex:1; min-width:180px;" placeholder="대상 시트 이름 (예: 12월_기본)" />
           <button class="primary" onclick="applySheetByName()">불러와서 적용하기</button>
+          <button class="success" onclick="overwriteSelectedSheet()">현재내용으로 수정저장</button>
         </div>
-        <p style="font-size:12px; color:#4b5563; margin:8px 0 0;">
-          구글 시트에서 품목명·단위·순서·재고·발주를 수정한 뒤 적용하면 현재 화면과 브라우저 저장소에 바로 반영됩니다.
-        </p>
+
+        <h4>3. 시트 이름 변경 또는 삭제</h4>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+          <input type="text" id="renameTargetSheetName" style="flex:1; min-width:180px;" placeholder="변경할 새 시트 이름" />
+          <button class="warn" onclick="renameSheetTab()">시트 이름 변경</button>
+          <button class="danger" onclick="deleteSheetTab()">선택 시트 삭제</button>
+        </div>
       </div>
+
       <div style="text-align:right;">
         <button onclick="closeModal('sheetLoadModal')">닫기</button>
       </div>
@@ -437,7 +445,7 @@
       ]
     };
 
-    const STORAGE_KEY = "gocheok_order_state_v11";
+    const STORAGE_KEY = "gocheok_order_state_v12";
     const URL_KEY = "gocheok_script_url_v1";
     let state = loadState();
     let historyCache = [];
@@ -732,13 +740,7 @@
       setStatus(`${prevDate} 발주 수량을 복사했습니다.`);
     }
 
-    async function saveToSheet() {
-      const date = document.getElementById("orderDate").value || todayStr();
-      const typedName = document.getElementById("sheetNameInput").value.trim();
-      const sheetName = typedName || defaultSheetNameForDate(date);
-      state.date = date;
-      state.sheetName = sheetName;
-
+    function collectVisibleFlatItems() {
       const flatItems = [];
       [1, 2, 3, 4].forEach(col => {
         state.items[col].forEach((item, idx) => {
@@ -752,6 +754,41 @@
           }
         });
       });
+      return flatItems;
+    }
+
+    async function sendSheetPayload(payload, pendingMsg, doneMsg, alertMsg) {
+      const url = localStorage.getItem(URL_KEY);
+      if (!url) {
+        alert("먼저 ⚙️ 설정에서 구글 시트 웹 앱 URL을 입력하세요.");
+        return false;
+      }
+      setStatus(pendingMsg);
+      try {
+        await fetch(url, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        setStatus(doneMsg);
+        if (alertMsg) alert(alertMsg);
+        return true;
+      } catch (err) {
+        setStatus("시트 전송 오류");
+        alert("전송 중 오류가 발생했습니다: " + err.message);
+        return false;
+      }
+    }
+
+    async function saveToSheet() {
+      const date = document.getElementById("orderDate").value || todayStr();
+      const typedName = document.getElementById("sheetNameInput").value.trim();
+      const sheetName = typedName || defaultSheetNameForDate(date);
+      state.date = date;
+      state.sheetName = sheetName;
+
+      const flatItems = collectVisibleFlatItems();
       state.history[date] = flatItems.filter(x => Number(x.order) > 0 || Number(x.stock) > 0);
       persistState();
 
@@ -762,30 +799,18 @@
         return;
       }
 
-      setStatus(`'${sheetName}' 시트에 저장 중...`);
-      try {
-        await fetch(url, {
-          method: "POST",
-          mode: "no-cors",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            action: "saveTemplate",
-            date,
-            sheetName,
-            items: flatItems
-          })
-        });
-        setStatus(`'${sheetName}' 시트 저장 완료`);
-        alert(`'${sheetName}' 시트에 저장 요청을 보냈습니다.`);
-      } catch (err) {
-        setStatus("시트 전송 오류");
-        alert("전송 중 오류가 발생했습니다: " + err.message);
-      }
+      await sendSheetPayload(
+        { action: "saveTemplate", date, sheetName, items: flatItems },
+        `'${sheetName}' 시트에 저장 중...`,
+        `'${sheetName}' 시트 저장 완료`,
+        `'${sheetName}' 시트에 저장 요청을 보냈습니다.`
+      );
     }
 
     function openSheetLoadModal() {
-      document.getElementById("loadTargetSheetName").value =
-        document.getElementById("sheetNameInput").value.trim() || state.sheetName || defaultSheetNameForDate(state.date);
+      const currentName = document.getElementById("sheetNameInput").value.trim() || state.sheetName || defaultSheetNameForDate(state.date);
+      document.getElementById("loadTargetSheetName").value = currentName;
+      document.getElementById("renameTargetSheetName").value = currentName;
       document.getElementById("sheetLoadModal").style.display = "flex";
       fetchSheetTabList();
     }
@@ -794,6 +819,7 @@
       const sel = document.getElementById("sheetTabSelect").value;
       if (sel) {
         document.getElementById("loadTargetSheetName").value = sel;
+        document.getElementById("renameTargetSheetName").value = sel;
       }
     }
 
@@ -872,6 +898,69 @@
       } catch (err) {
         setStatus("시트 적용 오류");
         alert("시트 불러오기 실패: " + err.message);
+      }
+    }
+
+    async function overwriteSelectedSheet() {
+      const sheetName = document.getElementById("loadTargetSheetName").value.trim();
+      if (!sheetName) return alert("수정저장할 시트 이름을 입력하세요.");
+      if (!confirm(`'${sheetName}' 시트의 내용을 현재 화면 구성으로 수정(덮어쓰기)할까요?`)) return;
+
+      const date = document.getElementById("orderDate").value || todayStr();
+      state.sheetName = sheetName;
+      persistState();
+      renderBoard();
+
+      const ok = await sendSheetPayload(
+        { action: "saveTemplate", date, sheetName, items: collectVisibleFlatItems() },
+        `'${sheetName}' 시트 수정 중...`,
+        `'${sheetName}' 시트 내용 수정 완료`,
+        `'${sheetName}' 시트 내용이 수정되었습니다.`
+      );
+      if (ok) fetchSheetTabList();
+    }
+
+    async function renameSheetTab() {
+      const oldName = document.getElementById("loadTargetSheetName").value.trim() || document.getElementById("sheetTabSelect").value.trim();
+      const newName = document.getElementById("renameTargetSheetName").value.trim();
+      if (!oldName) return alert("변경할 기존 시트 이름을 선택하거나 입력하세요.");
+      if (!newName) return alert("새 시트 이름을 입력하세요.");
+      if (oldName === newName) return alert("기존 이름과 새 이름이 같습니다.");
+      if (!confirm(`시트 이름을 '${oldName}'에서 '${newName}'(으)로 변경할까요?`)) return;
+
+      const ok = await sendSheetPayload(
+        { action: "renameSheet", oldName, newName },
+        `시트 이름 변경 중 (${oldName} → ${newName})...`,
+        `시트 이름 변경 완료: ${newName}`,
+        `시트 이름이 '${newName}'(으)로 변경되었습니다.`
+      );
+      if (ok) {
+        state.sheetName = newName;
+        document.getElementById("loadTargetSheetName").value = newName;
+        persistState();
+        renderBoard();
+        fetchSheetTabList();
+      }
+    }
+
+    async function deleteSheetTab() {
+      const sheetName = document.getElementById("loadTargetSheetName").value.trim() || document.getElementById("sheetTabSelect").value.trim();
+      if (!sheetName) return alert("삭제할 시트 이름을 선택하거나 입력하세요.");
+      if (!confirm(`'${sheetName}' 시트를 구글 스프레드시트에서 삭제할까요?`)) return;
+
+      const ok = await sendSheetPayload(
+        { action: "deleteSheet", sheetName },
+        `'${sheetName}' 시트 삭제 중...`,
+        `'${sheetName}' 시트 삭제 완료`,
+        `'${sheetName}' 시트가 삭제되었습니다.`
+      );
+      if (ok) {
+        if (state.sheetName === sheetName) {
+          state.sheetName = defaultSheetNameForDate(state.date);
+          persistState();
+          renderBoard();
+        }
+        fetchSheetTabList();
       }
     }
 
