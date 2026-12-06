@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>고척드림마트청과발주[C.이승철대리]</title>
+  <title>고척드림마트발주웹[이승철대리]</title>
   <style>
     * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Malgun Gothic", sans-serif; }
     body { margin: 0; background: #f3f5f8; color: #1f2937; }
@@ -74,9 +74,21 @@
     .modal-section h4 { margin: 0 0 8px; font-size: 14px; }
     .manage-item {
       display: flex; justify-content: space-between; align-items: center; gap: 8px;
-      padding: 6px 8px; background: #fff; border-bottom: 1px solid #e5e7eb; font-size: 12px;
+      padding: 8px 10px; background: #fff; border-bottom: 1px solid #e5e7eb; font-size: 12px;
+      user-select: none; -webkit-user-select: none; transition: background 0.12s, transform 0.12s;
     }
     .manage-item:last-child { border-bottom: none; }
+    .manage-item.long-press-ready {
+      background: #eff6ff;
+      outline: 2px solid #2563eb;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.22);
+      z-index: 2;
+      position: relative;
+    }
+    .manage-item.drag-over-top { border-top: 3px solid #2563eb; }
+    .manage-item.drag-over-bottom { border-bottom: 3px solid #2563eb; }
+    .drag-hint { color: #64748b; font-size: 11px; margin-right: 4px; }
+
     .summary-col-box { border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px; margin-bottom: 10px; background: #f8fafc; }
     .summary-row { padding: 4px 6px; border-radius: 4px; margin: 4px 0; font-size: 12px; display: flex; justify-content: space-between; }
     .summary-row.order { background: #fef08a; font-weight: 700; }
@@ -125,7 +137,7 @@
 <body>
   <header>
     <div>
-      <div class="brand">고척드림마트청과발주서</div>
+      <div class="brand">고척드림마트발주웹</div>
       <div class="status-bar" id="statusText">준비됨</div>
     </div>
     <div class="controls">
@@ -149,7 +161,7 @@
   <!-- 품목추가/삭제 모달 -->
   <div class="modal-backdrop" id="itemManagerModal">
     <div class="modal">
-      <h3>품목추가 / 삭제</h3>
+      <h3>품목추가 / 삭제 / 순서조정</h3>
 
       <div class="modal-section">
         <h4>새 품목 추가 (선택한 항목의 제일 아래에 추가되며 구분선이 표시됩니다)</h4>
@@ -167,17 +179,20 @@
       </div>
 
       <div class="modal-section">
-        <h4>기존 품목 삭제</h4>
+        <h4>품목 순서 조정(길게 누른 뒤 위/아래로 이동) 및 삭제</h4>
+        <p style="font-size:12px; color:#4b5563; margin:0 0 8px;">
+          항목을 <b>0.35초 이상 길게 누르면</b> 이동 모드가 켜집니다. 위·아래로 끌어서 놓으면 순서가 바뀝니다. (순서 이동은 각 항목별로 진행하세요.)
+        </p>
         <div style="margin-bottom:8px;">
           <select id="deleteColFilter" onchange="renderDeleteList()">
-            <option value="all">전체 보기</option>
             <option value="1">야채1</option>
             <option value="2">야채2</option>
             <option value="3">청과</option>
             <option value="4">두부</option>
+            <option value="all">전체 보기 (순서이동 비활성)</option>
           </select>
         </div>
-        <div id="deleteListBox" style="max-height:260px; overflow:auto; border:1px solid #e5e7eb; border-radius:6px;"></div>
+        <div id="deleteListBox" style="max-height:280px; overflow:auto; border:1px solid #e5e7eb; border-radius:6px;"></div>
       </div>
 
       <div style="text-align:right;">
@@ -348,10 +363,16 @@
       ]
     };
 
-    const STORAGE_KEY = "gocheok_order_state_v4";
+    const STORAGE_KEY = "gocheok_order_state_v5";
     const URL_KEY = "gocheok_script_url_v1";
     let state = loadState();
     let historyCache = [];
+
+    // 길게 누르기 드래그 상태
+    const LONG_PRESS_MS = 350;
+    let longPressTimer = null;
+    let pressStartY = 0;
+    let activeDrag = null; // { col, fromIdx, currentOverIdx, placeAfter }
 
     function todayStr() {
       const d = new Date();
@@ -474,25 +495,135 @@
       setStatus(`${COL_NAMES[col]} 아래에 '${name}' 품목을 추가했습니다.`);
     }
 
+    function clearDragIndicators() {
+      document.querySelectorAll("#deleteListBox .manage-item").forEach(el => {
+        el.classList.remove("long-press-ready", "drag-over-top", "drag-over-bottom");
+      });
+    }
+
+    function cancelLongPress() {
+      if (longPressTimer) {
+        clearTimeout(longPressTimer);
+        longPressTimer = null;
+      }
+      if (!activeDrag) {
+        clearDragIndicators();
+      }
+    }
+
+    function moveItemOrder(col, fromIdx, targetIdx, placeAfter) {
+      const list = state.items[col];
+      if (!list || fromIdx === targetIdx) return;
+      const [moved] = list.splice(fromIdx, 1);
+      let insertAt = targetIdx;
+      if (fromIdx < targetIdx) insertAt -= 1;
+      if (placeAfter) insertAt += 1;
+      insertAt = Math.max(0, Math.min(list.length, insertAt));
+      list.splice(insertAt, 0, moved);
+      persistState();
+      renderBoard();
+      renderDeleteList();
+      setStatus(`${COL_NAMES[col]} '${moved.name}' 품목 위치를 이동했습니다.`);
+    }
+
+    function updateDragTargetByClientY(clientY) {
+      if (!activeDrag) return;
+      const box = document.getElementById("deleteListBox");
+      const rows = Array.from(box.querySelectorAll(".manage-item[data-col='" + activeDrag.col + "']"));
+      clearDragIndicators();
+      const dragRow = rows.find(r => Number(r.dataset.idx) === activeDrag.fromIdx);
+      if (dragRow) dragRow.classList.add("long-press-ready");
+
+      for (const r of rows) {
+        const rect = r.getBoundingClientRect();
+        if (clientY >= rect.top && clientY <= rect.bottom) {
+          const idx = Number(r.dataset.idx);
+          const placeAfter = clientY > rect.top + rect.height / 2;
+          activeDrag.currentOverIdx = idx;
+          activeDrag.placeAfter = placeAfter;
+          r.classList.add(placeAfter ? "drag-over-bottom" : "drag-over-top");
+          break;
+        }
+      }
+    }
+
+    function attachLongPressDrag(rowEl, col, idx) {
+      rowEl.addEventListener("pointerdown", e => {
+        if (e.target.closest("button")) return;
+        pressStartY = e.clientY;
+        longPressTimer = setTimeout(() => {
+          activeDrag = { col, fromIdx: idx, currentOverIdx: idx, placeAfter: false };
+          clearDragIndicators();
+          rowEl.classList.add("long-press-ready");
+          setStatus(`'${state.items[col][idx].name}' 길게 누름 — 위/아래로 움직인 뒤 손을 떼세요.`);
+        }, LONG_PRESS_MS);
+      });
+
+      rowEl.addEventListener("pointermove", e => {
+        if (!activeDrag && longPressTimer) {
+          if (Math.abs(e.clientY - pressStartY) > 10) {
+            cancelLongPress();
+          }
+          return;
+        }
+        if (activeDrag && activeDrag.col === col) {
+          e.preventDefault();
+          updateDragTargetByClientY(e.clientY);
+        }
+      });
+
+      rowEl.addEventListener("pointerup", () => {
+        if (longPressTimer) {
+          clearTimeout(longPressTimer);
+          longPressTimer = null;
+        }
+        if (activeDrag && activeDrag.col === col) {
+          const { fromIdx, currentOverIdx, placeAfter } = activeDrag;
+          activeDrag = null;
+          clearDragIndicators();
+          if (currentOverIdx !== null && currentOverIdx !== fromIdx) {
+            moveItemOrder(col, fromIdx, currentOverIdx, placeAfter);
+          }
+        }
+      });
+
+      rowEl.addEventListener("pointercancel", () => {
+        activeDrag = null;
+        cancelLongPress();
+        clearDragIndicators();
+      });
+    }
+
     function renderDeleteList() {
       const filter = document.getElementById("deleteColFilter").value;
-      const cols = filter === "all" ? [1, 2, 3, 4] : [Number(filter)];
+      const isSingleCol = filter !== "all";
+      const cols = isSingleCol ? [Number(filter)] : [1, 2, 3, 4];
       const box = document.getElementById("deleteListBox");
-      const rows = [];
+      box.innerHTML = "";
+      let count = 0;
 
       cols.forEach(col => {
         state.items[col].forEach((item, idx) => {
+          count += 1;
           const badge = item.isCustom ? " [추가됨]" : "";
-          rows.push(`
-            <div class="manage-item">
-              <span><b>${COL_NAMES[col]}</b> · ${item.name} (${item.unit})${badge}</span>
-              <button class="danger-sm" onclick="deleteItem(${col},${idx})">삭제</button>
-            </div>
-          `);
+          const div = document.createElement("div");
+          div.className = "manage-item";
+          div.dataset.col = String(col);
+          div.dataset.idx = String(idx);
+          div.innerHTML = `
+            <span>${isSingleCol ? `<span class="drag-hint">↕ 길게누르기</span>` : ""}<b>${COL_NAMES[col]}</b> · ${item.name} (${item.unit})${badge}</span>
+            <button class="danger-sm" onclick="deleteItem(${col},${idx})">삭제</button>
+          `;
+          if (isSingleCol) {
+            attachLongPressDrag(div, col, idx);
+          }
+          box.appendChild(div);
         });
       });
 
-      box.innerHTML = rows.length ? rows.join("") : `<div style="padding:10px; color:#6b7280; font-size:12px;">품목이 없습니다.</div>`;
+      if (count === 0) {
+        box.innerHTML = `<div style="padding:10px; color:#6b7280; font-size:12px;">품목이 없습니다.</div>`;
+      }
     }
 
     function deleteItem(col, idx) {
