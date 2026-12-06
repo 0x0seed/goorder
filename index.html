@@ -83,11 +83,40 @@
     .summary-row.stock { background: #dbeafe; font-weight: 600; }
     .status-bar { font-size: 12px; color: #cbd5e1; }
 
+    /* A4 4장 출력 전용 레이아웃 */
     @media print {
+      @page { size: A4 portrait; margin: 10mm; }
       header, .qty-btn, .modal-backdrop { display: none !important; }
       body { background: #fff; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-      .grid-4 { grid-template-columns: repeat(4, 1fr); gap: 4px; }
-      .qty-input { border: none; font-weight: 700; background: transparent !important; }
+      .container { max-width: 100%; margin: 0; padding: 0; }
+      .grid-4 {
+        display: block !important;
+      }
+      .col-card {
+        width: 100%;
+        border: 1px solid #334155;
+        border-radius: 6px;
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+      .col-card:not(:last-child) {
+        break-after: page;
+        page-break-after: always;
+      }
+      .col-title {
+        font-size: 15px;
+        padding: 8px 12px;
+        background: #dbeafe !important;
+      }
+      table { font-size: 11px; }
+      th, td { padding: 4px 6px; }
+      .qty-input {
+        width: 44px;
+        border: none;
+        font-weight: 700;
+        font-size: 11px;
+        background: transparent !important;
+      }
       tr.has-stock { background: #dbeafe !important; }
       tr.has-order { background: #fef08a !important; }
     }
@@ -123,13 +152,13 @@
       <h3>품목추가 / 삭제</h3>
 
       <div class="modal-section">
-        <h4>새 품목 추가 (선택한 열의 제일 아래에 추가되며 구분선이 표시됩니다)</h4>
+        <h4>새 품목 추가 (선택한 항목의 제일 아래에 추가되며 구분선이 표시됩니다)</h4>
         <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
           <select id="addCol">
-            <option value="1">1열 (야채1)</option>
-            <option value="2">2열 (야채2)</option>
-            <option value="3">3열 (청과)</option>
-            <option value="4">4열 (두부)</option>
+            <option value="1">야채1</option>
+            <option value="2">야채2</option>
+            <option value="3">청과</option>
+            <option value="4">두부</option>
           </select>
           <input type="text" id="addName" placeholder="새 품목명" style="flex:1; min-width:150px;" />
           <input type="text" id="addUnit" placeholder="단위 (예: 박스)" style="width:100px;" />
@@ -141,11 +170,11 @@
         <h4>기존 품목 삭제</h4>
         <div style="margin-bottom:8px;">
           <select id="deleteColFilter" onchange="renderDeleteList()">
-            <option value="all">전체 열 보기</option>
-            <option value="1">1열 (야채1)</option>
-            <option value="2">2열 (야채2)</option>
-            <option value="3">3열 (청과)</option>
-            <option value="4">4열 (두부)</option>
+            <option value="all">전체 보기</option>
+            <option value="1">야채1</option>
+            <option value="2">야채2</option>
+            <option value="3">청과</option>
+            <option value="4">두부</option>
           </select>
         </div>
         <div id="deleteListBox" style="max-height:260px; overflow:auto; border:1px solid #e5e7eb; border-radius:6px;"></div>
@@ -206,7 +235,7 @@
     };
 
     const DEFAULT_ITEMS = {
-      // 1열: 야채1 (두 번째 첨부 파일 기준)
+      // 야채1
       1: [
         ["부사사과/제수용", "박스"], ["콘티사과 5다이", "박스"], ["콘티 봉지사과", "박스"], ["아오리햇사과", "박스"],
         ["신고배 제수용", "박스"], ["신고배/2전", "박스"], ["신고배/3후", "박스"],
@@ -238,7 +267,7 @@
         ["그린키위/변들", "박스"], ["골드키위/변들", "박스"], ["그린키위/85과", "박스"], ["골드키위/44과", "박스"]
       ],
 
-      // 2열: 야채2 (세 번째 첨부 파일 기준)
+      // 야채2
       2: [
         ["물미역", "박스"], ["곰피", "박스"], ["파래", "벌"], ["톳나물", "kg"],
         ["대파", "단"], ["흙쪽파/소", "단"], ["흙쪽파/대", "단"], ["깐쪽파", "단"], ["실파", "단"],
@@ -266,7 +295,7 @@
         ["배추", "망"], ["박스햇무", "박스"], ["천수무", "단"], ["다발무", "단"], ["제주세척무", "박스"], ["알타리", "단"]
       ],
 
-      // 3열: 청과 (네 번째 첨부 파일 기준)
+      // 청과
       3: [
         ["꽃상추", "박스"], ["청상추", "박스"], ["포기상추", "박스"], ["홍상추", "박스"],
         ["100속깻잎", "박스"], ["봉지추부깻잎", "박스"], ["바라깻잎", "박스"], ["순바라깻잎", "박스"], ["1kg참깻잎", "박스"],
@@ -300,7 +329,7 @@
         ["청피망", "박스"], ["홍피망", "박스"]
       ],
 
-      // 4열: 두부 (첫 번째 첨부 파일 기준)
+      // 두부
       4: [
         ["도토리", "판"], ["청포", "판"], ["도토리 2kg", "Box"], ["청포 2kg", "Box"],
         ["도토리 400g", "EA"], ["청포 400g", "EA"],
@@ -319,7 +348,7 @@
       ]
     };
 
-    const STORAGE_KEY = "gocheok_order_state_v3";
+    const STORAGE_KEY = "gocheok_order_state_v4";
     const URL_KEY = "gocheok_script_url_v1";
     let state = loadState();
     let historyCache = [];
@@ -356,15 +385,13 @@
       const board = document.getElementById("board");
       board.innerHTML = "";
 
-      let customDividerShown = false;
-
       [1, 2, 3, 4].forEach(col => {
-        customDividerShown = false;
+        let customDividerShown = false;
         const card = document.createElement("div");
         card.className = "col-card";
         const totalOrder = state.items[col].reduce((sum, x) => sum + Number(x.order || 0), 0);
         card.innerHTML = `
-          <div class="col-title"><span>${col}열 · ${COL_NAMES[col]}</span><span>발주 합계: ${totalOrder}</span></div>
+          <div class="col-title"><span>${COL_NAMES[col]}</span><span>발주 합계: ${totalOrder}</span></div>
           <table>
             <thead>
               <tr><th>품명</th><th>단위</th><th>재고</th><th>발주</th></tr>
@@ -444,7 +471,7 @@
       persistState();
       renderBoard();
       renderDeleteList();
-      setStatus(`${col}열(${COL_NAMES[col]}) 아래에 '${name}' 품목을 추가했습니다.`);
+      setStatus(`${COL_NAMES[col]} 아래에 '${name}' 품목을 추가했습니다.`);
     }
 
     function renderDeleteList() {
@@ -458,7 +485,7 @@
           const badge = item.isCustom ? " [추가됨]" : "";
           rows.push(`
             <div class="manage-item">
-              <span><b>${col}열(${COL_NAMES[col]})</b> · ${item.name} (${item.unit})${badge}</span>
+              <span><b>${COL_NAMES[col]}</b> · ${item.name} (${item.unit})${badge}</span>
               <button class="danger-sm" onclick="deleteItem(${col},${idx})">삭제</button>
             </div>
           `);
@@ -499,7 +526,7 @@
           }).join("");
           parts.push(`
             <div class="summary-col-box">
-              <div style="font-weight:700; margin-bottom:6px;">${col}열 · ${COL_NAMES[col]} (${picked.length}건)</div>
+              <div style="font-weight:700; margin-bottom:6px;">${COL_NAMES[col]} (${picked.length}건)</div>
               ${rowsHtml}
             </div>
           `);
@@ -630,7 +657,7 @@
       [1, 2, 3, 4].forEach(col => {
         const picked = state.items[col].filter(x => Number(x.order) > 0 || Number(x.stock) > 0);
         if (picked.length) {
-          lines.push(`\n<${col}열 · ${COL_NAMES[col]}>`);
+          lines.push(`\n<${COL_NAMES[col]}>`);
           picked.forEach(x => lines.push(`- ${x.name} (${x.unit}): 재고 ${x.stock || 0} / 발주 ${x.order || 0}`));
         }
       });
