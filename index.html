@@ -105,7 +105,7 @@
     .summary-row.stock { background: #dbeafe; font-weight: 600; }
     .status-bar { font-size: 12px; color: #cbd5e1; }
 
-    /* A4 4장 출력 전용 레이아웃 (재고/발주/추가 품목만 인쇄 + 글씨 확대) */
+    /* A4 4장 출력 전용 레이아웃 */
     @media print {
       @page { size: A4 portrait; margin: 10mm; }
       header, .qty-btn, .modal-backdrop, tr.print-exclude { display: none !important; }
@@ -159,10 +159,12 @@
     </div>
     <div class="controls">
       <input type="date" id="orderDate" />
+      <input type="text" id="sheetNameInput" placeholder="시트명 (예: 12월_기본)" style="width:150px;" />
+      <button class="success" onclick="saveToSheet()">💾 시트저장</button>
+      <button class="indigo" onclick="openSheetLoadModal()">📥 시트불러오기/적용</button>
       <button class="primary" onclick="openItemManager()">품목추가/삭제</button>
       <button class="indigo" onclick="openSummaryModal()">요약</button>
       <button onclick="copyYesterday()">전일복사</button>
-      <button class="success" onclick="saveToSheet()">💾 시트저장</button>
       <button onclick="openHistory()">📊 기록조회</button>
       <button class="warn" onclick="shareSummary()">📲 공유</button>
       <button class="primary" onclick="window.print()">📄 PDF/인쇄</button>
@@ -173,6 +175,35 @@
 
   <div class="container">
     <div class="grid-4" id="board"></div>
+  </div>
+
+  <!-- 시트 불러오기 / 적용 모달 -->
+  <div class="modal-backdrop" id="sheetLoadModal">
+    <div class="modal" style="max-width:520px;">
+      <h3>구글 시트 템플릿 / 기록 불러오기 및 적용</h3>
+      <div class="modal-section">
+        <h4>1. 저장된 시트 목록에서 선택</h4>
+        <div style="display:flex; gap:8px; margin-bottom:8px;">
+          <button onclick="fetchSheetTabList()">목록 새로고침</button>
+          <span id="sheetListStatus" style="font-size:12px; color:#4b5563; align-self:center;"></span>
+        </div>
+        <select id="sheetTabSelect" style="width:100%; margin-bottom:10px;" onchange="onSelectSheetTab()">
+          <option value="">-- 시트 목록을 불러오거나 아래에 직접 입력하세요 --</option>
+        </select>
+
+        <h4>2. 적용할 시트 이름</h4>
+        <div style="display:flex; gap:8px;">
+          <input type="text" id="loadTargetSheetName" style="flex:1;" placeholder="예: 12월_기본 또는 2026-12-06_고척드림마트" />
+          <button class="primary" onclick="applySheetByName()">불러와서 적용하기</button>
+        </div>
+        <p style="font-size:12px; color:#4b5563; margin:8px 0 0;">
+          구글 시트에서 품목명·단위·순서·재고·발주를 수정한 뒤 적용하면 현재 화면과 브라우저 저장소에 바로 반영됩니다.
+        </p>
+      </div>
+      <div style="text-align:right;">
+        <button onclick="closeModal('sheetLoadModal')">닫기</button>
+      </div>
+    </div>
   </div>
 
   <!-- 품목추가/삭제/숨김/순서조정 모달 -->
@@ -215,7 +246,7 @@
     </div>
   </div>
 
-  <!-- 품목 수정 모달 (품목 글씨 클릭 시 오픈) -->
+  <!-- 품목 수정 모달 -->
   <div class="modal-backdrop" id="editItemModal">
     <div class="modal" style="max-width:460px;">
       <h3>품목 수정</h3>
@@ -288,8 +319,18 @@
       4: "두부"
     };
 
+    const COL_NAME_TO_ID = {
+      "야채1": 1,
+      "야채2": 2,
+      "청과": 3,
+      "두부": 4,
+      "1": 1,
+      "2": 2,
+      "3": 3,
+      "4": 4
+    };
+
     const DEFAULT_ITEMS = {
-      // 야채1
       1: [
         ["꽃상추", "박스"], ["청상추", "박스"], ["포기상추", "박스"], ["홍상추", "박스"],
         ["100속깻잎", "박스"], ["봉지추부깻잎", "박스"], ["바라깻잎", "박스"], ["순바라깻잎", "박스"], ["1kg참깻잎", "박스"],
@@ -322,8 +363,6 @@
         ["미니파프리카", "박스"], ["봉지파프리카", "박스"], ["파프리카/빨강", "박스"], ["파프리카/노랑", "박스"], ["파프리카/주황", "박스"],
         ["청피망", "박스"], ["홍피망", "박스"]
       ],
-
-      // 야채2
       2: [
         ["물미역", "박스"], ["곰피", "박스"], ["파래", "벌"], ["톳나물", "kg"],
         ["대파", "단"], ["흙쪽파/소", "단"], ["흙쪽파/대", "단"], ["깐쪽파", "단"], ["실파", "단"],
@@ -350,8 +389,6 @@
         ["냉동다진마늘", "박스"], ["냉동다진생강", "박스"], ["목이버섯", "팩"],
         ["배추", "망"], ["박스햇무", "박스"], ["천수무", "단"], ["다발무", "단"], ["제주세척무", "박스"], ["알타리", "단"]
       ],
-
-      // 청과
       3: [
         ["부사사과/제수용", "박스"], ["콘티사과 5다이", "박스"], ["콘티 봉지사과", "박스"], ["아오리햇사과", "박스"],
         ["신고배 제수용", "박스"], ["신고배/2전", "박스"], ["신고배/3후", "박스"],
@@ -382,8 +419,6 @@
         ["크림슨포도", "박스"], ["청포도", "박스"], ["수입거봉포도", "박스"], ["블랙사파이어포도", "박스"],
         ["그린키위/변들", "박스"], ["골드키위/변들", "박스"], ["그린키위/85과", "박스"], ["골드키위/44과", "박스"]
       ],
-
-      // 두부
       4: [
         ["도토리", "판"], ["청포", "판"], ["도토리 2kg", "Box"], ["청포 2kg", "Box"],
         ["도토리 400g", "EA"], ["청포 400g", "EA"],
@@ -402,7 +437,7 @@
       ]
     };
 
-    const STORAGE_KEY = "gocheok_order_state_v10";
+    const STORAGE_KEY = "gocheok_order_state_v11";
     const URL_KEY = "gocheok_script_url_v1";
     let state = loadState();
     let historyCache = [];
@@ -411,6 +446,10 @@
     function todayStr() {
       const d = new Date();
       return d.toISOString().slice(0, 10);
+    }
+
+    function defaultSheetNameForDate(dateStr) {
+      return `${dateStr || todayStr()}_고척드림마트`;
     }
 
     function loadState() {
@@ -423,7 +462,7 @@
           name, unit, stock: 0, order: 0, isCustom: false, isHidden: false
         }));
       });
-      return { date: todayStr(), items, history: {} };
+      return { date: todayStr(), sheetName: defaultSheetNameForDate(todayStr()), items, history: {} };
     }
 
     function persistState() {
@@ -442,6 +481,7 @@
     function renderBoard() {
       document.getElementById("orderDate").value = state.date;
       document.getElementById("filterDate").value = state.date;
+      document.getElementById("sheetNameInput").value = state.sheetName || defaultSheetNameForDate(state.date);
       const board = document.getElementById("board");
       board.innerHTML = "";
 
@@ -694,11 +734,22 @@
 
     async function saveToSheet() {
       const date = document.getElementById("orderDate").value || todayStr();
+      const typedName = document.getElementById("sheetNameInput").value.trim();
+      const sheetName = typedName || defaultSheetNameForDate(date);
       state.date = date;
+      state.sheetName = sheetName;
+
       const flatItems = [];
       [1, 2, 3, 4].forEach(col => {
-        state.items[col].forEach(item => {
-          if (!item.isHidden) flatItems.push({ col, colName: COL_NAMES[col], ...item });
+        state.items[col].forEach((item, idx) => {
+          if (!item.isHidden) {
+            flatItems.push({
+              col,
+              colName: COL_NAMES[col],
+              sortOrder: idx + 1,
+              ...item
+            });
+          }
         });
       });
       state.history[date] = flatItems.filter(x => Number(x.order) > 0 || Number(x.stock) > 0);
@@ -706,24 +757,121 @@
 
       const url = localStorage.getItem(URL_KEY);
       if (!url) {
-        setStatus("로컬 저장 완료 (⚙️ 설정에서 구글 시트 URL을 등록하면 시트에도 전송됩니다)");
+        setStatus(`로컬 저장 완료 (${sheetName})`);
         alert("로컬에 저장되었습니다. 구글 시트 연동을 원하면 ⚙️ 설정에 웹 앱 URL을 입력하세요.");
         return;
       }
 
-      setStatus("구글 시트에 저장 중...");
+      setStatus(`'${sheetName}' 시트에 저장 중...`);
       try {
         await fetch(url, {
           method: "POST",
           mode: "no-cors",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ date, items: flatItems })
+          body: JSON.stringify({
+            action: "saveTemplate",
+            date,
+            sheetName,
+            items: flatItems
+          })
         });
-        setStatus(`${date} 발주 데이터 저장 완료`);
-        alert("구글 스프레드시트에 저장 요청을 보냈습니다.");
+        setStatus(`'${sheetName}' 시트 저장 완료`);
+        alert(`'${sheetName}' 시트에 저장 요청을 보냈습니다.`);
       } catch (err) {
         setStatus("시트 전송 오류");
         alert("전송 중 오류가 발생했습니다: " + err.message);
+      }
+    }
+
+    function openSheetLoadModal() {
+      document.getElementById("loadTargetSheetName").value =
+        document.getElementById("sheetNameInput").value.trim() || state.sheetName || defaultSheetNameForDate(state.date);
+      document.getElementById("sheetLoadModal").style.display = "flex";
+      fetchSheetTabList();
+    }
+
+    function onSelectSheetTab() {
+      const sel = document.getElementById("sheetTabSelect").value;
+      if (sel) {
+        document.getElementById("loadTargetSheetName").value = sel;
+      }
+    }
+
+    async function fetchSheetTabList() {
+      const url = localStorage.getItem(URL_KEY);
+      const statusEl = document.getElementById("sheetListStatus");
+      const selectEl = document.getElementById("sheetTabSelect");
+      if (!url) {
+        statusEl.textContent = "설정에서 시트 URL을 먼저 저장하세요.";
+        return;
+      }
+      statusEl.textContent = "목록 불러오는 중...";
+      try {
+        const res = await fetch(`${url}?mode=sheets`);
+        const data = await res.json();
+        const tabs = Array.isArray(data.sheets) ? data.sheets : [];
+        const currentVal = document.getElementById("loadTargetSheetName").value.trim();
+        selectEl.innerHTML = `<option value="">-- 시트 목록에서 선택 (${tabs.length}개) --</option>` +
+          tabs.map(name => `<option value="${name}" ${name === currentVal ? "selected" : ""}>${name}</option>`).join("");
+        statusEl.textContent = `${tabs.length}개 시트 확인됨`;
+      } catch (err) {
+        statusEl.textContent = "목록 조회 실패";
+      }
+    }
+
+    async function applySheetByName() {
+      const url = localStorage.getItem(URL_KEY);
+      if (!url) return alert("먼저 ⚙️ 설정에서 구글 시트 웹 앱 URL을 입력하세요.");
+      const sheetName = document.getElementById("loadTargetSheetName").value.trim();
+      if (!sheetName) return alert("불러올 시트 이름을 입력하세요.");
+
+      setStatus(`'${sheetName}' 시트 불러오는 중...`);
+      try {
+        const res = await fetch(`${url}?mode=sheet&sheetName=${encodeURIComponent(sheetName)}`);
+        const data = await res.json();
+        if (!data.ok || !Array.isArray(data.rows)) {
+          throw new Error(data.error || "시트 데이터를 읽지 못했습니다.");
+        }
+
+        const nextItems = { 1: [], 2: [], 3: [], 4: [] };
+        data.rows.forEach((row, i) => {
+          const colId = COL_NAME_TO_ID[String(row.colName || row.col || "").trim()] || 1;
+          const name = String(row.name || "").trim();
+          if (!name) return;
+          const unit = String(row.unit || "박스").trim() || "박스";
+          const stock = Math.max(0, Number(row.stock || 0));
+          const order = Math.max(0, Number(row.order || 0));
+          const isCustom = Boolean(row.isCustom);
+          nextItems[colId].push({
+            id: `${colId}_${i}_${Date.now()}`,
+            name,
+            unit,
+            stock,
+            order,
+            isCustom,
+            isHidden: false
+          });
+        });
+
+        [1, 2, 3, 4].forEach(col => {
+          if (nextItems[col].length === 0) {
+            nextItems[col] = DEFAULT_ITEMS[col].map(([name, unit], idx) => ({
+              id: `${col}_${idx}_${Date.now()}`,
+              name, unit, stock: 0, order: 0, isCustom: false, isHidden: false
+            }));
+          }
+        });
+
+        state.items = nextItems;
+        state.sheetName = sheetName;
+        persistState();
+        renderBoard();
+        closeModal("sheetLoadModal");
+        setStatus(`'${sheetName}' 시트 내용을 화면에 적용했습니다.`);
+        alert(`'${sheetName}' 시트 내용이 적용되었습니다.`);
+      } catch (err) {
+        setStatus("시트 적용 오류");
+        alert("시트 불러오기 실패: " + err.message);
       }
     }
 
@@ -751,17 +899,22 @@
       const url = localStorage.getItem(URL_KEY);
       if (!url) return alert("먼저 ⚙️ 설정에서 구글 시트 웹 앱 URL을 입력하세요.");
       const targetDate = document.getElementById("filterDate").value;
+      const sheetName = document.getElementById("sheetNameInput").value.trim() || state.sheetName || "";
       document.getElementById("historyResult").textContent = "불러오는 중...";
       try {
-        const res = await fetch(url);
-        const rows = await res.json();
-        historyCache = targetDate ? rows.filter(r => String(r.date).slice(0, 10) === targetDate) : rows;
+        const query = sheetName ? `?mode=sheet&sheetName=${encodeURIComponent(sheetName)}` : "";
+        const res = await fetch(`${url}${query}`);
+        const data = await res.json();
+        const rows = Array.isArray(data) ? data : (data.rows || []);
+        historyCache = targetDate
+          ? rows.filter(r => !r.date || String(r.date).slice(0, 10) === targetDate)
+          : rows;
         if (!historyCache.length) {
           document.getElementById("historyResult").textContent = "해당 조건의 기록이 없습니다.";
           return;
         }
         const html = historyCache.map(r =>
-          `<div>[${String(r.date).slice(0, 10)}] ${r.col} | ${r.name} (${r.unit}) — 재고: ${r.stock}, 발주: <b>${r.order}</b></div>`
+          `<div>[${String(r.date || state.date).slice(0, 10)}] ${r.colName || r.col} | ${r.name} (${r.unit}) — 재고: ${r.stock || 0}, 발주: <b>${r.order || 0}</b></div>`
         ).join("");
         document.getElementById("historyResult").innerHTML = html;
       } catch (err) {
@@ -773,7 +926,7 @@
       if (!historyCache.length) return alert("내려받을 기록이 없습니다. 먼저 불러오기를 누르세요.");
       const header = "발주날짜,구분,품명,단위,재고,발주수량\n";
       const body = historyCache.map(r =>
-        `"${String(r.date).slice(0, 10)}","${r.col}","${r.name}","${r.unit}",${r.stock},${r.order}`
+        `"${String(r.date || state.date).slice(0, 10)}","${r.colName || r.col}","${r.name}","${r.unit}",${r.stock || 0},${r.order || 0}`
       ).join("\n");
       const blob = new Blob(["\uFEFF" + header + body], { type: "text/csv;charset=utf-8;" });
       const a = document.createElement("a");
@@ -803,6 +956,14 @@
 
     document.getElementById("orderDate").addEventListener("change", e => {
       state.date = e.target.value;
+      if (!document.getElementById("sheetNameInput").value.trim()) {
+        state.sheetName = defaultSheetNameForDate(state.date);
+      }
+      persistState();
+    });
+
+    document.getElementById("sheetNameInput").addEventListener("change", e => {
+      state.sheetName = e.target.value.trim();
       persistState();
     });
 
