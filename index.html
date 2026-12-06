@@ -26,28 +26,32 @@
     button.warn { background: #d97706; color: #fff; }
     button.indigo { background: #4f46e5; color: #fff; }
     button.move-btn {
-      background: #e2e8f0; color: #1e293b; padding: 3px 7px; font-size: 11px; border-radius: 4px;
+      background: #e2e8f0; color: #1e293b; padding: 4px 7px; font-size: 11px; border-radius: 4px;
     }
     button.move-btn:disabled { opacity: 0.35; cursor: not-allowed; }
     button.danger-sm {
-      background: #fee2e2; color: #991b1b; padding: 3px 7px; font-size: 11px; border-radius: 4px;
+      background: #fee2e2; color: #991b1b; padding: 4px 7px; font-size: 11px; border-radius: 4px;
     }
-    button.edit-sm {
-      background: #dbeafe; color: #1e40af; padding: 3px 7px; font-size: 11px; border-radius: 4px;
+    button.hide-sm {
+      background: #fef3c7; color: #92400e; padding: 4px 7px; font-size: 11px; border-radius: 4px;
     }
-    .container { max-width: 1680px; margin: 14px auto; padding: 0 12px 40px; }
+    button.hide-sm.is-hidden {
+      background: #dcfce7; color: #166534;
+    }
+    .container { max-width: 1760px; margin: 14px auto; padding: 0 12px 40px; }
     .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
     @media (max-width: 1280px) { .grid-4 { grid-template-columns: repeat(2, 1fr); } }
     @media (max-width: 720px) { .grid-4 { grid-template-columns: 1fr; } }
     .col-card { background: #fff; border-radius: 10px; border: 1px solid #d1d5db; overflow: hidden; }
     .col-title {
-      background: #dbeafe; font-weight: 700; padding: 8px 10px;
-      border-bottom: 1px solid #cbd5e1; display: flex; justify-content: space-between; font-size: 13px;
+      background: #dbeafe; font-weight: 700; padding: 9px 11px;
+      border-bottom: 1px solid #cbd5e1; display: flex; justify-content: space-between; font-size: 14px;
     }
-    table { width: 100%; border-collapse: collapse; font-size: 12px; }
-    th, td { border-bottom: 1px solid #e5e7eb; padding: 5px 4px; text-align: center; }
-    th { background: #f8fafc; font-weight: 700; }
-    td.name { text-align: left; padding-left: 7px; font-weight: 600; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th, td { border-bottom: 1px solid #e5e7eb; padding: 6px 5px; text-align: center; }
+    th { background: #f8fafc; font-weight: 700; font-size: 13px; }
+    td.name { text-align: left; padding-left: 8px; font-weight: 600; font-size: 14px; line-height: 1.35; }
+    td.unit-cell { font-size: 13px; }
 
     /* 재고/발주 배경 강조 */
     tr.has-stock { background: #dbeafe; }
@@ -60,42 +64,51 @@
     tr.custom-divider-row td {
       background: #f1f5f9;
       color: #475569;
-      font-size: 11px;
+      font-size: 12px;
       font-weight: 700;
       text-align: center;
-      padding: 4px;
+      padding: 5px;
       border-top: 2px solid #64748b;
       border-bottom: 2px solid #64748b;
     }
 
-    .qty-box { display: inline-flex; align-items: center; gap: 2px; }
-    .qty-btn { width: 20px; height: 22px; padding: 0; font-size: 13px; border-radius: 4px; background: #e2e8f0; }
-    .qty-input { width: 34px; text-align: center; padding: 3px 2px; border: 1px solid #cbd5e1; border-radius: 4px; font-size: 12px; background: #fff; }
+    .qty-box { display: inline-flex; align-items: center; gap: 3px; }
+    .qty-btn { width: 22px; height: 24px; padding: 0; font-size: 14px; border-radius: 4px; background: #e2e8f0; }
+    .qty-input { width: 38px; text-align: center; padding: 4px 2px; border: 1px solid #cbd5e1; border-radius: 4px; font-size: 13px; background: #fff; }
 
     .modal-backdrop {
       display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5);
       align-items: center; justify-content: center; z-index: 50; padding: 14px;
     }
-    .modal { background: #fff; border-radius: 10px; max-width: 780px; width: 100%; max-height: 88vh; overflow: auto; padding: 16px; }
+    .modal { background: #fff; border-radius: 10px; max-width: 820px; width: 100%; max-height: 88vh; overflow: auto; padding: 16px; }
     .modal-section { border: 1px solid #e5e7eb; border-radius: 8px; padding: 12px; margin-bottom: 12px; background: #fafafa; }
     .modal-section h4 { margin: 0 0 8px; font-size: 14px; }
     .manage-item {
       display: flex; justify-content: space-between; align-items: center; gap: 8px;
-      padding: 7px 10px; background: #fff; border-bottom: 1px solid #e5e7eb; font-size: 12px;
+      padding: 8px 10px; background: #fff; border-bottom: 1px solid #e5e7eb; font-size: 13px;
     }
     .manage-item:last-child { border-bottom: none; }
+    .manage-item.is-hidden-row { background: #f8fafc; opacity: 0.7; }
+    .item-edit-trigger {
+      cursor: pointer; text-align: left; flex: 1; line-height: 1.4;
+    }
+    .item-edit-trigger:hover { color: #2563eb; text-decoration: underline; }
+    .hidden-badge {
+      display: inline-block; margin-left: 6px; padding: 1px 6px; border-radius: 4px;
+      background: #fef3c7; color: #92400e; font-size: 11px; font-weight: 700;
+    }
     .manage-actions { display: inline-flex; align-items: center; gap: 4px; flex-shrink: 0; }
 
     .summary-col-box { border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px; margin-bottom: 10px; background: #f8fafc; }
-    .summary-row { padding: 4px 6px; border-radius: 4px; margin: 4px 0; font-size: 12px; display: flex; justify-content: space-between; }
+    .summary-row { padding: 5px 8px; border-radius: 4px; margin: 4px 0; font-size: 13px; display: flex; justify-content: space-between; }
     .summary-row.order { background: #fef08a; font-weight: 700; }
     .summary-row.stock { background: #dbeafe; font-weight: 600; }
     .status-bar { font-size: 12px; color: #cbd5e1; }
 
-    /* A4 4장 출력 전용 레이아웃 */
+    /* A4 4장 출력 전용 레이아웃 (재고/발주/추가 품목만 인쇄 + 글씨 확대) */
     @media print {
       @page { size: A4 portrait; margin: 10mm; }
-      header, .qty-btn, .modal-backdrop { display: none !important; }
+      header, .qty-btn, .modal-backdrop, tr.print-exclude { display: none !important; }
       body { background: #fff; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
       .container { max-width: 100%; margin: 0; padding: 0; }
       .grid-4 {
@@ -103,31 +116,38 @@
       }
       .col-card {
         width: 100%;
-        border: 1px solid #334155;
+        border: 1.5px solid #1e293b;
         border-radius: 6px;
         break-inside: avoid;
         page-break-inside: avoid;
       }
-      .col-card:not(:last-child) {
-        break-after: page;
-        page-break-after: always;
+      .col-card.print-empty-col {
+        display: none !important;
+      }
+      .col-card:not(.print-empty-col) ~ .col-card:not(.print-empty-col) {
+        break-before: page;
+        page-break-before: always;
       }
       .col-title {
-        font-size: 15px;
-        padding: 8px 12px;
+        font-size: 18px;
+        padding: 10px 14px;
         background: #dbeafe !important;
       }
-      table { font-size: 11px; }
-      th, td { padding: 4px 6px; }
+      table { font-size: 15px; }
+      th { font-size: 15px; padding: 7px 8px; }
+      td { padding: 7px 8px; }
+      td.name { font-size: 16px; font-weight: 700; }
+      td.unit-cell { font-size: 15px; font-weight: 600; }
       .qty-input {
-        width: 44px;
+        width: 56px;
         border: none;
         font-weight: 700;
-        font-size: 11px;
+        font-size: 16px;
         background: transparent !important;
       }
       tr.has-stock { background: #dbeafe !important; }
       tr.has-order { background: #fef08a !important; }
+      tr.custom-divider-row td { font-size: 13px; padding: 6px; }
     }
   </style>
 </head>
@@ -155,10 +175,10 @@
     <div class="grid-4" id="board"></div>
   </div>
 
-  <!-- 품목추가/삭제 모달 -->
+  <!-- 품목추가/삭제/숨김/순서조정 모달 -->
   <div class="modal-backdrop" id="itemManagerModal">
     <div class="modal">
-      <h3>품목추가 / 삭제 / 순서조정</h3>
+      <h3>품목추가 / 삭제 / 숨김 / 순서조정</h3>
 
       <div class="modal-section">
         <h4>새 품목 추가 (선택한 항목의 제일 아래에 추가되며 구분선이 표시됩니다)</h4>
@@ -176,7 +196,7 @@
       </div>
 
       <div class="modal-section">
-        <h4>품목 순서 조정(▲ / ▼ 버튼), 삭제 및 수정</h4>
+        <h4>품목 순서 조정(▲ / ▼), 삭제 및 숨김 — 품목 글씨를 클릭하면 수정합니다</h4>
         <div style="margin-bottom:8px;">
           <select id="deleteColFilter" onchange="renderDeleteList()">
             <option value="all">전체 보기</option>
@@ -186,7 +206,7 @@
             <option value="4">두부</option>
           </select>
         </div>
-        <div id="deleteListBox" style="max-height:280px; overflow:auto; border:1px solid #e5e7eb; border-radius:6px;"></div>
+        <div id="deleteListBox" style="max-height:300px; overflow:auto; border:1px solid #e5e7eb; border-radius:6px;"></div>
       </div>
 
       <div style="text-align:right;">
@@ -195,7 +215,7 @@
     </div>
   </div>
 
-  <!-- 품목 수정 모달 -->
+  <!-- 품목 수정 모달 (품목 글씨 클릭 시 오픈) -->
   <div class="modal-backdrop" id="editItemModal">
     <div class="modal" style="max-width:460px;">
       <h3>품목 수정</h3>
@@ -382,11 +402,11 @@
       ]
     };
 
-    const STORAGE_KEY = "gocheok_order_state_v9";
+    const STORAGE_KEY = "gocheok_order_state_v10";
     const URL_KEY = "gocheok_script_url_v1";
     let state = loadState();
     let historyCache = [];
-    let editingTarget = null; // { col, idx }
+    let editingTarget = null;
 
     function todayStr() {
       const d = new Date();
@@ -400,7 +420,7 @@
       [1, 2, 3, 4].forEach(col => {
         items[col] = DEFAULT_ITEMS[col].map(([name, unit], idx) => ({
           id: `${col}_${idx}_${Date.now()}`,
-          name, unit, stock: 0, order: 0, isCustom: false
+          name, unit, stock: 0, order: 0, isCustom: false, isHidden: false
         }));
       });
       return { date: todayStr(), items, history: {} };
@@ -414,6 +434,11 @@
       document.getElementById("statusText").textContent = msg;
     }
 
+    function shouldPrintItem(item) {
+      if (item.isHidden) return false;
+      return Number(item.stock) > 0 || Number(item.order) > 0 || Boolean(item.isCustom);
+    }
+
     function renderBoard() {
       document.getElementById("orderDate").value = state.date;
       document.getElementById("filterDate").value = state.date;
@@ -422,9 +447,11 @@
 
       [1, 2, 3, 4].forEach(col => {
         let customDividerShown = false;
+        const visibleItems = state.items[col].filter(x => !x.isHidden);
+        const printableCount = state.items[col].filter(shouldPrintItem).length;
         const card = document.createElement("div");
-        card.className = "col-card";
-        const totalOrder = state.items[col].reduce((sum, x) => sum + Number(x.order || 0), 0);
+        card.className = "col-card" + (printableCount === 0 ? " print-empty-col" : "");
+        const totalOrder = visibleItems.reduce((sum, x) => sum + Number(x.order || 0), 0);
         card.innerHTML = `
           <div class="col-title"><span>${COL_NAMES[col]}</span><span>발주 합계: ${totalOrder}</span></div>
           <table>
@@ -438,6 +465,8 @@
         const tbody = card.querySelector(`#tbody-${col}`);
 
         state.items[col].forEach((item, idx) => {
+          if (item.isHidden) return;
+
           if (item.isCustom && !customDividerShown) {
             customDividerShown = true;
             const divTr = document.createElement("tr");
@@ -451,10 +480,11 @@
           const tr = document.createElement("tr");
           if (hasStock) tr.classList.add("has-stock");
           if (hasOrder) tr.classList.add("has-order");
+          if (!shouldPrintItem(item)) tr.classList.add("print-exclude");
 
           tr.innerHTML = `
             <td class="name">${item.name}</td>
-            <td>${item.unit}</td>
+            <td class="unit-cell">${item.unit}</td>
             <td>
               <div class="qty-box">
                 <button class="qty-btn" onclick="stepQty(${col},${idx},'stock',-1)">-</button>
@@ -500,7 +530,7 @@
       if (!name) return alert("품목명을 입력하세요.");
       state.items[col].push({
         id: `${col}_${Date.now()}`,
-        name, unit, stock: 0, order: 0, isCustom: true
+        name, unit, stock: 0, order: 0, isCustom: true, isHidden: false
       });
       document.getElementById("addName").value = "";
       persistState();
@@ -519,6 +549,16 @@
       renderBoard();
       renderDeleteList();
       setStatus(`${COL_NAMES[col]} '${moved.name}' 품목을 ${delta < 0 ? "위로" : "아래로"} 이동했습니다.`);
+    }
+
+    function toggleHideItem(col, idx) {
+      const target = state.items[col]?.[idx];
+      if (!target) return;
+      target.isHidden = !Boolean(target.isHidden);
+      persistState();
+      renderBoard();
+      renderDeleteList();
+      setStatus(`${COL_NAMES[col]} '${target.name}' 품목을 ${target.isHidden ? "숨김 처리" : "다시 표시"}했습니다.`);
     }
 
     function openEditItem(col, idx) {
@@ -562,16 +602,19 @@
         const list = state.items[col];
         list.forEach((item, idx) => {
           const badge = item.isCustom ? " [추가됨]" : "";
+          const hiddenTag = item.isHidden ? `<span class="hidden-badge">숨김</span>` : "";
           const isFirst = idx === 0;
           const isLast = idx === list.length - 1;
           rows.push(`
-            <div class="manage-item">
-              <span><b>${COL_NAMES[col]}</b> · ${item.name} (${item.unit})${badge}</span>
+            <div class="manage-item ${item.isHidden ? "is-hidden-row" : ""}">
+              <span class="item-edit-trigger" onclick="openEditItem(${col},${idx})" title="클릭하여 품목명·단위 수정">
+                <b>${COL_NAMES[col]}</b> · ${item.name} (${item.unit})${badge}${hiddenTag}
+              </span>
               <span class="manage-actions">
                 <button class="move-btn" ${isFirst ? "disabled" : ""} onclick="moveItemStep(${col},${idx},-1)" title="위로 이동">▲</button>
                 <button class="move-btn" ${isLast ? "disabled" : ""} onclick="moveItemStep(${col},${idx},1)" title="아래로 이동">▼</button>
                 <button class="danger-sm" onclick="deleteItem(${col},${idx})">삭제</button>
-                <button class="edit-sm" onclick="openEditItem(${col},${idx})">수정</button>
+                <button class="hide-sm ${item.isHidden ? "is-hidden" : ""}" onclick="toggleHideItem(${col},${idx})">${item.isHidden ? "표시" : "숨김"}</button>
               </span>
             </div>
           `);
@@ -597,7 +640,7 @@
       let totalSelected = 0;
 
       [1, 2, 3, 4].forEach(col => {
-        const picked = state.items[col].filter(x => Number(x.stock) > 0 || Number(x.order) > 0);
+        const picked = state.items[col].filter(x => !x.isHidden && (Number(x.stock) > 0 || Number(x.order) > 0));
         if (picked.length) {
           totalSelected += picked.length;
           const rowsHtml = picked.map(x => {
@@ -654,7 +697,9 @@
       state.date = date;
       const flatItems = [];
       [1, 2, 3, 4].forEach(col => {
-        state.items[col].forEach(item => flatItems.push({ col, colName: COL_NAMES[col], ...item }));
+        state.items[col].forEach(item => {
+          if (!item.isHidden) flatItems.push({ col, colName: COL_NAMES[col], ...item });
+        });
       });
       state.history[date] = flatItems.filter(x => Number(x.order) > 0 || Number(x.stock) > 0);
       persistState();
@@ -741,7 +786,7 @@
       const date = document.getElementById("orderDate").value || todayStr();
       const lines = [`[고척드림마트발주 - ${date}]`];
       [1, 2, 3, 4].forEach(col => {
-        const picked = state.items[col].filter(x => Number(x.order) > 0 || Number(x.stock) > 0);
+        const picked = state.items[col].filter(x => !x.isHidden && (Number(x.order) > 0 || Number(x.stock) > 0));
         if (picked.length) {
           lines.push(`\n<${COL_NAMES[col]}>`);
           picked.forEach(x => lines.push(`- ${x.name} (${x.unit}): 재고 ${x.stock || 0} / 발주 ${x.order || 0}`));
