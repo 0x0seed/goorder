@@ -32,6 +32,9 @@
     button.danger-sm {
       background: #fee2e2; color: #991b1b; padding: 3px 7px; font-size: 11px; border-radius: 4px;
     }
+    button.edit-sm {
+      background: #dbeafe; color: #1e40af; padding: 3px 7px; font-size: 11px; border-radius: 4px;
+    }
     .container { max-width: 1680px; margin: 14px auto; padding: 0 12px 40px; }
     .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
     @media (max-width: 1280px) { .grid-4 { grid-template-columns: repeat(2, 1fr); } }
@@ -173,7 +176,7 @@
       </div>
 
       <div class="modal-section">
-        <h4>품목 순서 조정(▲ / ▼ 버튼) 및 삭제</h4>
+        <h4>품목 순서 조정(▲ / ▼ 버튼), 삭제 및 수정</h4>
         <div style="margin-bottom:8px;">
           <select id="deleteColFilter" onchange="renderDeleteList()">
             <option value="all">전체 보기</option>
@@ -188,6 +191,31 @@
 
       <div style="text-align:right;">
         <button onclick="closeModal('itemManagerModal')">닫기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 품목 수정 모달 -->
+  <div class="modal-backdrop" id="editItemModal">
+    <div class="modal" style="max-width:460px;">
+      <h3>품목 수정</h3>
+      <div class="modal-section">
+        <div style="margin-bottom:10px;">
+          <div style="font-size:12px; font-weight:700; margin-bottom:4px;">구분</div>
+          <div id="editColLabel" style="font-size:13px; color:#374151; font-weight:600;"></div>
+        </div>
+        <div style="margin-bottom:10px;">
+          <label for="editNameInput" style="display:block; font-size:12px; font-weight:700; margin-bottom:4px;">품목명</label>
+          <input type="text" id="editNameInput" style="width:100%;" placeholder="품목명 입력" />
+        </div>
+        <div>
+          <label for="editUnitInput" style="display:block; font-size:12px; font-weight:700; margin-bottom:4px;">단위</label>
+          <input type="text" id="editUnitInput" style="width:100%;" placeholder="단위 입력 (예: 박스, 단, kg)" />
+        </div>
+      </div>
+      <div style="display:flex; gap:8px; justify-content:flex-end;">
+        <button onclick="closeModal('editItemModal')">취소</button>
+        <button class="primary" onclick="saveEditedItem()">저장</button>
       </div>
     </div>
   </div>
@@ -241,7 +269,7 @@
     };
 
     const DEFAULT_ITEMS = {
-      // 야채1 (이전 야채2 내용)
+      // 야채1
       1: [
         ["꽃상추", "박스"], ["청상추", "박스"], ["포기상추", "박스"], ["홍상추", "박스"],
         ["100속깻잎", "박스"], ["봉지추부깻잎", "박스"], ["바라깻잎", "박스"], ["순바라깻잎", "박스"], ["1kg참깻잎", "박스"],
@@ -275,7 +303,7 @@
         ["청피망", "박스"], ["홍피망", "박스"]
       ],
 
-      // 야채2 (이전 야채1 내용)
+      // 야채2
       2: [
         ["물미역", "박스"], ["곰피", "박스"], ["파래", "벌"], ["톳나물", "kg"],
         ["대파", "단"], ["흙쪽파/소", "단"], ["흙쪽파/대", "단"], ["깐쪽파", "단"], ["실파", "단"],
@@ -358,6 +386,7 @@
     const URL_KEY = "gocheok_script_url_v1";
     let state = loadState();
     let historyCache = [];
+    let editingTarget = null; // { col, idx }
 
     function todayStr() {
       const d = new Date();
@@ -492,6 +521,37 @@
       setStatus(`${COL_NAMES[col]} '${moved.name}' 품목을 ${delta < 0 ? "위로" : "아래로"} 이동했습니다.`);
     }
 
+    function openEditItem(col, idx) {
+      const target = state.items[col]?.[idx];
+      if (!target) return;
+      editingTarget = { col, idx };
+      document.getElementById("editColLabel").textContent = COL_NAMES[col];
+      document.getElementById("editNameInput").value = target.name;
+      document.getElementById("editUnitInput").value = target.unit;
+      document.getElementById("editItemModal").style.display = "flex";
+      document.getElementById("editNameInput").focus();
+    }
+
+    function saveEditedItem() {
+      if (!editingTarget) return;
+      const { col, idx } = editingTarget;
+      const target = state.items[col]?.[idx];
+      if (!target) return;
+
+      const nextName = document.getElementById("editNameInput").value.trim();
+      const nextUnit = document.getElementById("editUnitInput").value.trim() || "박스";
+      if (!nextName) return alert("품목명을 입력하세요.");
+
+      target.name = nextName;
+      target.unit = nextUnit;
+      persistState();
+      renderBoard();
+      renderDeleteList();
+      closeModal("editItemModal");
+      editingTarget = null;
+      setStatus(`${COL_NAMES[col]} '${nextName}' (${nextUnit}) 품목을 수정했습니다.`);
+    }
+
     function renderDeleteList() {
       const filter = document.getElementById("deleteColFilter").value;
       const cols = filter === "all" ? [1, 2, 3, 4] : [Number(filter)];
@@ -511,6 +571,7 @@
                 <button class="move-btn" ${isFirst ? "disabled" : ""} onclick="moveItemStep(${col},${idx},-1)" title="위로 이동">▲</button>
                 <button class="move-btn" ${isLast ? "disabled" : ""} onclick="moveItemStep(${col},${idx},1)" title="아래로 이동">▼</button>
                 <button class="danger-sm" onclick="deleteItem(${col},${idx})">삭제</button>
+                <button class="edit-sm" onclick="openEditItem(${col},${idx})">수정</button>
               </span>
             </div>
           `);
