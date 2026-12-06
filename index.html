@@ -470,7 +470,26 @@
       const unit = document.getElementById("addUnit").value.trim() || "박스";
       if (!name) return alert("품목명을 입력하세요.");
       state.items[col].push({
-        id: `${col}_${Date.now()}`, name, unit, stock: 0, order: 0, isCustom: true }); document.getElementById("addName").value = ""; persistState(); renderBoard(); renderDeleteList(); setStatus(`${COL_NAMES[col]} 아래에 '${name}' 품목을 추가했습니다.`); }  function moveItemStep(col, idx, delta) { const list = state.items[col]; const targetIdx = idx + delta; if (!list \vert{}\vert{} targetIdx < 0 \vert{}\vert{} targetIdx >= list.length) return; const [moved] = list.splice(idx, 1); list.splice(targetIdx, 0, moved); persistState(); renderBoard(); renderDeleteList(); setStatus(`${COL_NAMES[col]} '${moved.name}' 품목을 ${delta < 0 ? "위로" : "아래로"} 이동했습니다.`);
+        id: `${col}_${Date.now()}`,
+        name, unit, stock: 0, order: 0, isCustom: true
+      });
+      document.getElementById("addName").value = "";
+      persistState();
+      renderBoard();
+      renderDeleteList();
+      setStatus(`${COL_NAMES[col]} 아래에 '${name}' 품목을 추가했습니다.`);
+    }
+
+    function moveItemStep(col, idx, delta) {
+      const list = state.items[col];
+      const targetIdx = idx + delta;
+      if (!list || targetIdx < 0 || targetIdx >= list.length) return;
+      const [moved] = list.splice(idx, 1);
+      list.splice(targetIdx, 0, moved);
+      persistState();
+      renderBoard();
+      renderDeleteList();
+      setStatus(`${COL_NAMES[col]} '${moved.name}' 품목을 ${delta < 0 ? "위로" : "아래로"} 이동했습니다.`);
     }
 
     function renderDeleteList() {
@@ -487,6 +506,201 @@
           const isLast = idx === list.length - 1;
           rows.push(`
             <div class="manage-item">
-              <span><b>${COL_NAMES[col]}</b> ·${item.name} (${item.unit})${badge}</span>
+              <span><b>${COL_NAMES[col]}</b> · ${item.name} (${item.unit})${badge}</span>
               <span class="manage-actions">
-                <button class="move-btn
+                <button class="move-btn" ${isFirst ? "disabled" : ""} onclick="moveItemStep(${col},${idx},-1)" title="위로 이동">▲</button>
+                <button class="move-btn" ${isLast ? "disabled" : ""} onclick="moveItemStep(${col},${idx},1)" title="아래로 이동">▼</button>
+                <button class="danger-sm" onclick="deleteItem(${col},${idx})">삭제</button>
+              </span>
+            </div>
+          `);
+        });
+      });
+
+      box.innerHTML = rows.length ? rows.join("") : `<div style="padding:10px; color:#6b7280; font-size:12px;">품목이 없습니다.</div>`;
+    }
+
+    function deleteItem(col, idx) {
+      const target = state.items[col][idx];
+      if (!target) return;
+      if (!confirm(`'${target.name}' 품목을 삭제할까요?`)) return;
+      state.items[col].splice(idx, 1);
+      persistState();
+      renderBoard();
+      renderDeleteList();
+      setStatus(`'${target.name}' 품목을 삭제했습니다.`);
+    }
+
+    function openSummaryModal() {
+      const parts = [];
+      let totalSelected = 0;
+
+      [1, 2, 3, 4].forEach(col => {
+        const picked = state.items[col].filter(x => Number(x.stock) > 0 || Number(x.order) > 0);
+        if (picked.length) {
+          totalSelected += picked.length;
+          const rowsHtml = picked.map(x => {
+            const hasOrder = Number(x.order) > 0;
+            const cls = hasOrder ? "order" : "stock";
+            return `
+              <div class="summary-row ${cls}">
+                <span>${x.name} (${x.unit})</span>
+                <span>재고: ${x.stock || 0} / 발주: ${x.order || 0}</span>
+              </div>
+            `;
+          }).join("");
+          parts.push(`
+            <div class="summary-col-box">
+              <div style="font-weight:700; margin-bottom:6px;">${COL_NAMES[col]} (${picked.length}건)</div>
+              ${rowsHtml}
+            </div>
+          `);
+        }
+      });
+
+      document.getElementById("summaryContent").innerHTML = totalSelected
+        ? `<div style="margin-bottom:8px; font-size:12px; color:#4b5563;">총 ${totalSelected}개 품목 선택됨 (노란색: 발주 입력 / 파란색: 재고 입력)</div>${parts.join("")}`
+        : `<div style="padding:16px; color:#6b7280; font-size:13px;">현재 기록된 재고 또는 발주 품목이 없습니다.</div>`;
+
+      document.getElementById("summaryModal").style.display = "flex";
+    }
+
+    function clearCurrentQuantities() {
+      if (!confirm("현재 화면의 재고·발주 수량을 0으로 초기화할까요?")) return;
+      [1, 2, 3, 4].forEach(col => state.items[col].forEach(x => { x.stock = 0; x.order = 0; }));
+      persistState();
+      renderBoard();
+    }
+
+    function copyYesterday() {
+      const dates = Object.keys(state.history).sort();
+      if (!dates.length) return alert("저장된 이전 발주 기록이 없습니다.");
+      const prevDate = dates[dates.length - 1];
+      const prevRows = state.history[prevDate] || [];
+      [1, 2, 3, 4].forEach(col => {
+        state.items[col].forEach(item => {
+          const found = prevRows.find(r => r.name === item.name && r.unit === item.unit);
+          if (found) item.order = Number(found.order || 0);
+        });
+      });
+      persistState();
+      renderBoard();
+      setStatus(`${prevDate} 발주 수량을 복사했습니다.`);
+    }
+
+    async function saveToSheet() {
+      const date = document.getElementById("orderDate").value || todayStr();
+      state.date = date;
+      const flatItems = [];
+      [1, 2, 3, 4].forEach(col => {
+        state.items[col].forEach(item => flatItems.push({ col, colName: COL_NAMES[col], ...item }));
+      });
+      state.history[date] = flatItems.filter(x => Number(x.order) > 0 || Number(x.stock) > 0);
+      persistState();
+
+      const url = localStorage.getItem(URL_KEY);
+      if (!url) {
+        setStatus("로컬 저장 완료 (⚙️ 설정에서 구글 시트 URL을 등록하면 시트에도 전송됩니다)");
+        alert("로컬에 저장되었습니다. 구글 시트 연동을 원하면 ⚙️ 설정에 웹 앱 URL을 입력하세요.");
+        return;
+      }
+
+      setStatus("구글 시트에 저장 중...");
+      try {
+        await fetch(url, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ date, items: flatItems })
+        });
+        setStatus(`${date} 발주 데이터 저장 완료`);
+        alert("구글 스프레드시트에 저장 요청을 보냈습니다.");
+      } catch (err) {
+        setStatus("시트 전송 오류");
+        alert("전송 중 오류가 발생했습니다: " + err.message);
+      }
+    }
+
+    function openSettings() {
+      document.getElementById("scriptUrlInput").value = localStorage.getItem(URL_KEY) || "";
+      document.getElementById("settingsModal").style.display = "flex";
+    }
+
+    function saveSettings() {
+      const url = document.getElementById("scriptUrlInput").value.trim();
+      localStorage.setItem(URL_KEY, url);
+      closeModal("settingsModal");
+      setStatus(url ? "구글 시트 URL 연결됨" : "시트 URL 미설정");
+    }
+
+    function openHistory() {
+      document.getElementById("historyModal").style.display = "flex";
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).style.display = "none";
+    }
+
+    async function loadHistoryFromSheet() {
+      const url = localStorage.getItem(URL_KEY);
+      if (!url) return alert("먼저 ⚙️ 설정에서 구글 시트 웹 앱 URL을 입력하세요.");
+      const targetDate = document.getElementById("filterDate").value;
+      document.getElementById("historyResult").textContent = "불러오는 중...";
+      try {
+        const res = await fetch(url);
+        const rows = await res.json();
+        historyCache = targetDate ? rows.filter(r => String(r.date).slice(0, 10) === targetDate) : rows;
+        if (!historyCache.length) {
+          document.getElementById("historyResult").textContent = "해당 조건의 기록이 없습니다.";
+          return;
+        }
+        const html = historyCache.map(r =>
+          `<div>[${String(r.date).slice(0, 10)}] ${r.col} | ${r.name} (${r.unit}) — 재고: ${r.stock}, 발주: <b>${r.order}</b></div>`
+        ).join("");
+        document.getElementById("historyResult").innerHTML = html;
+      } catch (err) {
+        document.getElementById("historyResult").textContent = "불러오기 실패: " + err.message;
+      }
+    }
+
+    function downloadCsv() {
+      if (!historyCache.length) return alert("내려받을 기록이 없습니다. 먼저 불러오기를 누르세요.");
+      const header = "발주날짜,구분,품명,단위,재고,발주수량\n";
+      const body = historyCache.map(r =>
+        `"${String(r.date).slice(0, 10)}","${r.col}","${r.name}","${r.unit}",${r.stock},${r.order}`
+      ).join("\n");
+      const blob = new Blob(["\uFEFF" + header + body], { type: "text/csv;charset=utf-8;" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `고척드림마트발주_${document.getElementById("filterDate").value || "전체"}.csv`;
+      a.click();
+    }
+
+    function shareSummary() {
+      const date = document.getElementById("orderDate").value || todayStr();
+      const lines = [`[고척드림마트발주 - ${date}]`];
+      [1, 2, 3, 4].forEach(col => {
+        const picked = state.items[col].filter(x => Number(x.order) > 0 || Number(x.stock) > 0);
+        if (picked.length) {
+          lines.push(`\n<${COL_NAMES[col]}>`);
+          picked.forEach(x => lines.push(`- ${x.name} (${x.unit}): 재고 ${x.stock || 0} / 발주 ${x.order || 0}`));
+        }
+      });
+      const text = lines.join("\n");
+      if (navigator.share) {
+        navigator.share({ title: `고척드림마트발주_${date}`, text }).catch(() => {});
+      } else {
+        navigator.clipboard.writeText(text);
+        alert("발주 요약이 클립보드에 복사되었습니다. 카톡이나 문자에 붙여넣으세요.");
+      }
+    }
+
+    document.getElementById("orderDate").addEventListener("change", e => {
+      state.date = e.target.value;
+      persistState();
+    });
+
+    renderBoard();
+  </script>
+</body>
+</html>
