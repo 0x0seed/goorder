@@ -25,6 +25,10 @@
     button.success { background: #059669; color: #fff; }
     button.warn { background: #d97706; color: #fff; }
     button.indigo { background: #4f46e5; color: #fff; }
+    button.move-btn {
+      background: #e2e8f0; color: #1e293b; padding: 3px 7px; font-size: 11px; border-radius: 4px;
+    }
+    button.move-btn:disabled { opacity: 0.35; cursor: not-allowed; }
     button.danger-sm {
       background: #fee2e2; color: #991b1b; padding: 3px 7px; font-size: 11px; border-radius: 4px;
     }
@@ -74,20 +78,10 @@
     .modal-section h4 { margin: 0 0 8px; font-size: 14px; }
     .manage-item {
       display: flex; justify-content: space-between; align-items: center; gap: 8px;
-      padding: 8px 10px; background: #fff; border-bottom: 1px solid #e5e7eb; font-size: 12px;
-      user-select: none; -webkit-user-select: none; transition: background 0.12s, transform 0.12s;
+      padding: 7px 10px; background: #fff; border-bottom: 1px solid #e5e7eb; font-size: 12px;
     }
     .manage-item:last-child { border-bottom: none; }
-    .manage-item.long-press-ready {
-      background: #eff6ff;
-      outline: 2px solid #2563eb;
-      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.22);
-      z-index: 2;
-      position: relative;
-    }
-    .manage-item.drag-over-top { border-top: 3px solid #2563eb; }
-    .manage-item.drag-over-bottom { border-bottom: 3px solid #2563eb; }
-    .drag-hint { color: #64748b; font-size: 11px; margin-right: 4px; }
+    .manage-actions { display: inline-flex; align-items: center; gap: 4px; flex-shrink: 0; }
 
     .summary-col-box { border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px; margin-bottom: 10px; background: #f8fafc; }
     .summary-row { padding: 4px 6px; border-radius: 4px; margin: 4px 0; font-size: 12px; display: flex; justify-content: space-between; }
@@ -179,17 +173,14 @@
       </div>
 
       <div class="modal-section">
-        <h4>품목 순서 조정(길게 누른 뒤 위/아래로 이동) 및 삭제</h4>
-        <p style="font-size:12px; color:#4b5563; margin:0 0 8px;">
-          항목을 <b>0.35초 이상 길게 누르면</b> 이동 모드가 켜집니다. 위·아래로 끌어서 놓으면 순서가 바뀝니다. (순서 이동은 각 항목별로 진행하세요.)
-        </p>
+        <h4>품목 순서 조정(▲ / ▼ 버튼) 및 삭제</h4>
         <div style="margin-bottom:8px;">
           <select id="deleteColFilter" onchange="renderDeleteList()">
+            <option value="all">전체 보기</option>
             <option value="1">야채1</option>
             <option value="2">야채2</option>
             <option value="3">청과</option>
             <option value="4">두부</option>
-            <option value="all">전체 보기 (순서이동 비활성)</option>
           </select>
         </div>
         <div id="deleteListBox" style="max-height:280px; overflow:auto; border:1px solid #e5e7eb; border-radius:6px;"></div>
@@ -282,36 +273,8 @@
         ["그린키위/변들", "박스"], ["골드키위/변들", "박스"], ["그린키위/85과", "박스"], ["골드키위/44과", "박스"]
       ],
 
-      // 야채2
+      // 야채2 (이전 청과 목록)
       2: [
-        ["물미역", "박스"], ["곰피", "박스"], ["파래", "벌"], ["톳나물", "kg"],
-        ["대파", "단"], ["흙쪽파/소", "단"], ["흙쪽파/대", "단"], ["깐쪽파", "단"], ["실파", "단"],
-        ["열무", "단"], ["얼갈이", "단"], ["부추", "단"], ["영양부추", "단"], ["근대", "단"], ["아욱", "단"],
-        ["포항초", "단"], ["남해초", "단"], ["시금치", "단"], ["호박잎", "단"], ["깻단", "단"],
-        ["고구마순", "단"], ["꼬들빼기", "단"], ["클래식샐러드", "팩"], ["양배추샐러드", "팩"],
-        ["홍갓", "단"], ["청갓", "단"], ["돌산갓", "단"], ["순무", "단"], ["단미나리", "단"],
-        ["수입마늘쫑(소)", "박스"], ["수입마늘쫑(대)", "박스"], ["장조림메추리알", "박스"], ["깐메추리알 (1kg)", "박스"],
-        ["전사채", "박스"], ["해초샐러드", "박스"], ["준국산산고추", "박스"],
-        ["깐마늘(200g)", "봉지"], ["깐마늘(500g)", "봉지"], ["깐마늘(1kg) 소", "봉지"], ["깐마늘/1kg 중", "봉지"],
-        ["깐마늘(1kg) 대", "봉지"], ["깐마늘(1.8kg)", "봉지"],
-        ["다진마늘 (200g)", "봉지"], ["다진마늘/500g", "봉지"], ["다진마늘 1kg", "봉지"],
-        ["다진생강(200g)", "봉지"], ["다진생강 500g", "박스"], ["다진생강 1kg", "박스"], ["흙생강/10kg", "박스"],
-        ["수삼", "박스"], ["고사리/중국 1kg", "박스"], ["도라지/중국 1kg", "봉지"],
-        ["무청시래기", "박스"], ["배추우거지", "박스"], ["중국산토란줄기", "박스"], ["중국산고비", "박스"],
-        ["중국산고구마순", "박스"], ["중국산연근채/1kg", "박스"],
-        ["곤약 (네모난거)500g", "박스"], ["파래곤약", "박스"], ["면곤약", "박스"], ["우무채", "박스"],
-        ["국산고구마순", "박스"], ["국산무치고고사리", "박스"], ["국산무치고도라지", "박스"],
-        ["국산토란대", "박스"], ["국산우영채", "박스"], ["국산연근채", "박스"], ["통연근", "박스"],
-        ["국산통우엉 (4kg)", "볶음"], ["수입통우엉", "박스"], ["장마", "박스"],
-        ["수입김치/대박", "박스"], ["청국장/180g", "박스"], ["청국장/400g", "박스"], ["청국장/1kg", "박스"],
-        ["가시오가피", "개"], ["엄나무", "개"], ["옻나무", "개"],
-        ["건표고 1kg", "봉"], ["표고슬라이스1kg", "봉"], ["삼계탕재료", "박스"], ["황기", "박스"],
-        ["냉동다진마늘", "박스"], ["냉동다진생강", "박스"], ["목이버섯", "팩"],
-        ["배추", "망"], ["박스햇무", "박스"], ["천수무", "단"], ["다발무", "단"], ["제주세척무", "박스"], ["알타리", "단"]
-      ],
-
-      // 청과
-      3: [
         ["꽃상추", "박스"], ["청상추", "박스"], ["포기상추", "박스"], ["홍상추", "박스"],
         ["100속깻잎", "박스"], ["봉지추부깻잎", "박스"], ["바라깻잎", "박스"], ["순바라깻잎", "박스"], ["1kg참깻잎", "박스"],
         ["청경채", "박스"], ["치커리", "봉지"], ["쑥갓", "박스"], ["모듬쌈", "봉지"],
@@ -344,6 +307,34 @@
         ["청피망", "박스"], ["홍피망", "박스"]
       ],
 
+      // 청과 (이전 야채2 목록)
+      3: [
+        ["물미역", "박스"], ["곰피", "박스"], ["파래", "벌"], ["톳나물", "kg"],
+        ["대파", "단"], ["흙쪽파/소", "단"], ["흙쪽파/대", "단"], ["깐쪽파", "단"], ["실파", "단"],
+        ["열무", "단"], ["얼갈이", "단"], ["부추", "단"], ["영양부추", "단"], ["근대", "단"], ["아욱", "단"],
+        ["포항초", "단"], ["남해초", "단"], ["시금치", "단"], ["호박잎", "단"], ["깻단", "단"],
+        ["고구마순", "단"], ["꼬들빼기", "단"], ["클래식샐러드", "팩"], ["양배추샐러드", "팩"],
+        ["홍갓", "단"], ["청갓", "단"], ["돌산갓", "단"], ["순무", "단"], ["단미나리", "단"],
+        ["수입마늘쫑(소)", "박스"], ["수입마늘쫑(대)", "박스"], ["장조림메추리알", "박스"], ["깐메추리알 (1kg)", "박스"],
+        ["전사채", "박스"], ["해초샐러드", "박스"], ["준국산산고추", "박스"],
+        ["깐마늘(200g)", "봉지"], ["깐마늘(500g)", "봉지"], ["깐마늘(1kg) 소", "봉지"], ["깐마늘/1kg 중", "봉지"],
+        ["깐마늘(1kg) 대", "봉지"], ["깐마늘(1.8kg)", "봉지"],
+        ["다진마늘 (200g)", "봉지"], ["다진마늘/500g", "봉지"], ["다진마늘 1kg", "봉지"],
+        ["다진생강(200g)", "봉지"], ["다진생강 500g", "박스"], ["다진생강 1kg", "박스"], ["흙생강/10kg", "박스"],
+        ["수삼", "박스"], ["고사리/중국 1kg", "박스"], ["도라지/중국 1kg", "봉지"],
+        ["무청시래기", "박스"], ["배추우거지", "박스"], ["중국산토란줄기", "박스"], ["중국산고비", "박스"],
+        ["중국산고구마순", "박스"], ["중국산연근채/1kg", "박스"],
+        ["곤약 (네모난거)500g", "박스"], ["파래곤약", "박스"], ["면곤약", "박스"], ["우무채", "박스"],
+        ["국산고구마순", "박스"], ["국산무치고고사리", "박스"], ["국산무치고도라지", "박스"],
+        ["국산토란대", "박스"], ["국산우영채", "박스"], ["국산연근채", "박스"], ["통연근", "박스"],
+        ["국산통우엉 (4kg)", "볶음"], ["수입통우엉", "박스"], ["장마", "박스"],
+        ["수입김치/대박", "박스"], ["청국장/180g", "박스"], ["청국장/400g", "박스"], ["청국장/1kg", "박스"],
+        ["가시오가피", "개"], ["엄나무", "개"], ["옻나무", "개"],
+        ["건표고 1kg", "봉"], ["표고슬라이스1kg", "봉"], ["삼계탕재료", "박스"], ["황기", "박스"],
+        ["냉동다진마늘", "박스"], ["냉동다진생강", "박스"], ["목이버섯", "팩"],
+        ["배추", "망"], ["박스햇무", "박스"], ["천수무", "단"], ["다발무", "단"], ["제주세척무", "박스"], ["알타리", "단"]
+      ],
+
       // 두부
       4: [
         ["도토리", "판"], ["청포", "판"], ["도토리 2kg", "Box"], ["청포 2kg", "Box"],
@@ -363,16 +354,10 @@
       ]
     };
 
-    const STORAGE_KEY = "gocheok_order_state_v5";
+    const STORAGE_KEY = "gocheok_order_state_v7";
     const URL_KEY = "gocheok_script_url_v1";
     let state = loadState();
     let historyCache = [];
-
-    // 길게 누르기 드래그 상태
-    const LONG_PRESS_MS = 350;
-    let longPressTimer = null;
-    let pressStartY = 0;
-    let activeDrag = null; // { col, fromIdx, currentOverIdx, placeAfter }
 
     function todayStr() {
       const d = new Date();
@@ -495,135 +480,44 @@
       setStatus(`${COL_NAMES[col]} 아래에 '${name}' 품목을 추가했습니다.`);
     }
 
-    function clearDragIndicators() {
-      document.querySelectorAll("#deleteListBox .manage-item").forEach(el => {
-        el.classList.remove("long-press-ready", "drag-over-top", "drag-over-bottom");
-      });
-    }
-
-    function cancelLongPress() {
-      if (longPressTimer) {
-        clearTimeout(longPressTimer);
-        longPressTimer = null;
-      }
-      if (!activeDrag) {
-        clearDragIndicators();
-      }
-    }
-
-    function moveItemOrder(col, fromIdx, targetIdx, placeAfter) {
+    function moveItemStep(col, idx, delta) {
       const list = state.items[col];
-      if (!list || fromIdx === targetIdx) return;
-      const [moved] = list.splice(fromIdx, 1);
-      let insertAt = targetIdx;
-      if (fromIdx < targetIdx) insertAt -= 1;
-      if (placeAfter) insertAt += 1;
-      insertAt = Math.max(0, Math.min(list.length, insertAt));
-      list.splice(insertAt, 0, moved);
+      const targetIdx = idx + delta;
+      if (!list || targetIdx < 0 || targetIdx >= list.length) return;
+      const [moved] = list.splice(idx, 1);
+      list.splice(targetIdx, 0, moved);
       persistState();
       renderBoard();
       renderDeleteList();
-      setStatus(`${COL_NAMES[col]} '${moved.name}' 품목 위치를 이동했습니다.`);
-    }
-
-    function updateDragTargetByClientY(clientY) {
-      if (!activeDrag) return;
-      const box = document.getElementById("deleteListBox");
-      const rows = Array.from(box.querySelectorAll(".manage-item[data-col='" + activeDrag.col + "']"));
-      clearDragIndicators();
-      const dragRow = rows.find(r => Number(r.dataset.idx) === activeDrag.fromIdx);
-      if (dragRow) dragRow.classList.add("long-press-ready");
-
-      for (const r of rows) {
-        const rect = r.getBoundingClientRect();
-        if (clientY >= rect.top && clientY <= rect.bottom) {
-          const idx = Number(r.dataset.idx);
-          const placeAfter = clientY > rect.top + rect.height / 2;
-          activeDrag.currentOverIdx = idx;
-          activeDrag.placeAfter = placeAfter;
-          r.classList.add(placeAfter ? "drag-over-bottom" : "drag-over-top");
-          break;
-        }
-      }
-    }
-
-    function attachLongPressDrag(rowEl, col, idx) {
-      rowEl.addEventListener("pointerdown", e => {
-        if (e.target.closest("button")) return;
-        pressStartY = e.clientY;
-        longPressTimer = setTimeout(() => {
-          activeDrag = { col, fromIdx: idx, currentOverIdx: idx, placeAfter: false };
-          clearDragIndicators();
-          rowEl.classList.add("long-press-ready");
-          setStatus(`'${state.items[col][idx].name}' 길게 누름 — 위/아래로 움직인 뒤 손을 떼세요.`);
-        }, LONG_PRESS_MS);
-      });
-
-      rowEl.addEventListener("pointermove", e => {
-        if (!activeDrag && longPressTimer) {
-          if (Math.abs(e.clientY - pressStartY) > 10) {
-            cancelLongPress();
-          }
-          return;
-        }
-        if (activeDrag && activeDrag.col === col) {
-          e.preventDefault();
-          updateDragTargetByClientY(e.clientY);
-        }
-      });
-
-      rowEl.addEventListener("pointerup", () => {
-        if (longPressTimer) {
-          clearTimeout(longPressTimer);
-          longPressTimer = null;
-        }
-        if (activeDrag && activeDrag.col === col) {
-          const { fromIdx, currentOverIdx, placeAfter } = activeDrag;
-          activeDrag = null;
-          clearDragIndicators();
-          if (currentOverIdx !== null && currentOverIdx !== fromIdx) {
-            moveItemOrder(col, fromIdx, currentOverIdx, placeAfter);
-          }
-        }
-      });
-
-      rowEl.addEventListener("pointercancel", () => {
-        activeDrag = null;
-        cancelLongPress();
-        clearDragIndicators();
-      });
+      setStatus(`${COL_NAMES[col]} '${moved.name}' 품목을 ${delta < 0 ? "위로" : "아래로"} 이동했습니다.`);
     }
 
     function renderDeleteList() {
       const filter = document.getElementById("deleteColFilter").value;
-      const isSingleCol = filter !== "all";
-      const cols = isSingleCol ? [Number(filter)] : [1, 2, 3, 4];
+      const cols = filter === "all" ? [1, 2, 3, 4] : [Number(filter)];
       const box = document.getElementById("deleteListBox");
-      box.innerHTML = "";
-      let count = 0;
+      const rows = [];
 
       cols.forEach(col => {
-        state.items[col].forEach((item, idx) => {
-          count += 1;
+        const list = state.items[col];
+        list.forEach((item, idx) => {
           const badge = item.isCustom ? " [추가됨]" : "";
-          const div = document.createElement("div");
-          div.className = "manage-item";
-          div.dataset.col = String(col);
-          div.dataset.idx = String(idx);
-          div.innerHTML = `
-            <span>${isSingleCol ? `<span class="drag-hint">↕ 길게누르기</span>` : ""}<b>${COL_NAMES[col]}</b> · ${item.name} (${item.unit})${badge}</span>
-            <button class="danger-sm" onclick="deleteItem(${col},${idx})">삭제</button>
-          `;
-          if (isSingleCol) {
-            attachLongPressDrag(div, col, idx);
-          }
-          box.appendChild(div);
+          const isFirst = idx === 0;
+          const isLast = idx === list.length - 1;
+          rows.push(`
+            <div class="manage-item">
+              <span><b>${COL_NAMES[col]}</b> · ${item.name} (${item.unit})${badge}</span>
+              <span class="manage-actions">
+                <button class="move-btn" ${isFirst ? "disabled" : ""} onclick="moveItemStep(${col},${idx},-1)" title="위로 이동">▲</button>
+                <button class="move-btn" ${isLast ? "disabled" : ""} onclick="moveItemStep(${col},${idx},1)" title="아래로 이동">▼</button>
+                <button class="danger-sm" onclick="deleteItem(${col},${idx})">삭제</button>
+              </span>
+            </div>
+          `);
         });
       });
 
-      if (count === 0) {
-        box.innerHTML = `<div style="padding:10px; color:#6b7280; font-size:12px;">품목이 없습니다.</div>`;
-      }
+      box.innerHTML = rows.length ? rows.join("") : `<div style="padding:10px; color:#6b7280; font-size:12px;">품목이 없습니다.</div>`;
     }
 
     function deleteItem(col, idx) {
@@ -778,13 +672,13 @@
       const blob = new Blob(["\uFEFF" + header + body], { type: "text/csv;charset=utf-8;" });
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
-      a.download = `발주기록_${document.getElementById("filterDate").value || "전체"}.csv`;
+      a.download = `고척드림마트발주_${document.getElementById("filterDate").value || "전체"}.csv`;
       a.click();
     }
 
     function shareSummary() {
       const date = document.getElementById("orderDate").value || todayStr();
-      const lines = [`[고척/청과발주서 - ${date}]`];
+      const lines = [`[고척드림마트발주 - ${date}]`];
       [1, 2, 3, 4].forEach(col => {
         const picked = state.items[col].filter(x => Number(x.order) > 0 || Number(x.stock) > 0);
         if (picked.length) {
@@ -794,7 +688,7 @@
       });
       const text = lines.join("\n");
       if (navigator.share) {
-        navigator.share({ title: `청과발주서_${date}`, text }).catch(() => {});
+        navigator.share({ title: `고척드림마트발주_${date}`, text }).catch(() => {});
       } else {
         navigator.clipboard.writeText(text);
         alert("발주 요약이 클립보드에 복사되었습니다. 카톡이나 문자에 붙여넣으세요.");
