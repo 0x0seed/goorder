@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-<title>고척드림마트발주웹[이승철대리]</title>
+<title>고척드림홈마트발주웹[이승철대리]</title>
 <style>
 *{box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,"Malgun Gothic",sans-serif}
 body{margin:0;background:#f3f5f8;color:#1f2937}
@@ -137,7 +137,7 @@ tr.custom-divider-row td{background:#f1f5f9;color:#475569;font-size:12px;font-we
 <body>
 <header>
  <div class="top">
-  <div><div class="brand">고척드림마트발주웹</div><div class="status-bar" id="statusText">준비됨</div></div>
+  <div><div class="brand">고척드림홈마트발주웹</div><div class="status-bar" id="statusText">준비됨</div></div>
   <input type="date" id="orderDate" />
  </div>
  <div class="controls">
@@ -329,7 +329,7 @@ function todayStr() {
   const d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
   return d.toISOString().slice(0, 10);
 }
-const defaultSheetNameForDate = d => `${d || todayStr()}_고척드림마트`;
+const defaultSheetNameForDate = d => `${d || todayStr()}_고척드림홈마트`;
 
 function freshState() {
   const items = {};
@@ -495,14 +495,14 @@ function openSummaryModal() {
   $("summaryModal").style.display = "flex";
 }
 function shareSummary() {
-  const date = $("orderDate").value || todayStr(), lines = [`[고척드림마트발주 - ${date}]`];
+  const date = $("orderDate").value || todayStr(), lines = [`[고척드림홈마트발주 ${date}]`];
   [1,2,3,4].forEach(col => {
     const p = pickedOf(col); if (!p.length) return;
     lines.push(`\n<${COL_NAMES[col]}>`);
     p.forEach(x => lines.push(`- ${x.name}(${x.unit}): 재고 ${num(x.stock)} / 발주 ${num(x.order)}`));
   });
   const text = lines.join("\n");
-  if (navigator.share) navigator.share({title: `고척드림마트발주_${date}`, text}).catch(() => {});
+  if (navigator.share) navigator.share({text}).catch(() => {});
   else navigator.clipboard.writeText(text).then(() => alert("요약이 복사되었습니다. 카톡/문자에 붙여넣으세요."));
 }
 function clearCurrentQuantities() {
