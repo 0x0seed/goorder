@@ -112,6 +112,17 @@ tr.custom-divider-row td{background:#f1f5f9;color:#475569;font-size:12px;font-we
 .summary-col-box{border:1px solid #cbd5e1;border-radius:8px;padding:10px;margin-bottom:10px;background:#f8fafc}
 .summary-row{padding:6px 8px;border-radius:4px;margin:4px 0;font-size:13px;display:flex;justify-content:space-between;gap:8px}
 .summary-row.order{background:#dcfce7;font-weight:700}.summary-row.stock{background:#fef9c3;font-weight:600}
+
+/* 공유 선택 체크박스 리스트 */
+.share-chk-list{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.share-chk-card{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  padding:12px;border:1.5px solid #cbd5e1;border-radius:8px;background:#fff;
+  cursor:pointer;font-size:14px;font-weight:700;
+}
+.share-chk-card input[type=checkbox]{width:18px;height:18px;accent-color:#2563eb;cursor:pointer}
+.share-chk-badge{font-size:12px;font-weight:600;color:#475569;background:#f1f5f9;padding:2px 8px;border-radius:999px}
+
 @media screen and (max-width:720px){
  input[type=text],input[type=date],select,.qty-input{font-size:16px}
 }
@@ -144,7 +155,7 @@ tr.custom-divider-row td{background:#f1f5f9;color:#475569;font-size:12px;font-we
   <button class="indigo" onclick="openSheetLoadModal()">시트</button>
   <button class="primary" onclick="openItemManager()">품목</button>
   <button class="indigo" onclick="openSummaryModal()">요약</button>
-  <button class="warn" onclick="shareSummary()">📲 공유</button>
+  <button class="warn" onclick="openShareModal()">📲 공유</button>
   <button class="primary" onclick="window.print()">📄 인쇄</button>
   <button onclick="openSettings()">⚙️ 설정</button>
   <button onclick="clearCurrentQuantities()">수량초기화</button>
@@ -157,6 +168,25 @@ tr.custom-divider-row td{background:#f1f5f9;color:#475569;font-size:12px;font-we
 </header>
 
 <div class="container"><div class="board-wrap" id="board"></div></div>
+
+<!-- 공유 구분 선택 모달 -->
+<div class="modal-backdrop" id="shareModal"><div class="modal" style="max-width:440px">
+ <h3>공유할 구분 선택</h3>
+ <div class="modal-section">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+   <span style="font-size:13px;color:#4b5563">공유할 항목을 체크하세요</span>
+   <div style="display:flex;gap:6px">
+    <button type="button" onclick="toggleAllShareCols(true)">전체선택</button>
+    <button type="button" onclick="toggleAllShareCols(false)">전체해제</button>
+   </div>
+  </div>
+  <div class="share-chk-list" id="shareColList"></div>
+ </div>
+ <div style="display:flex;gap:8px;justify-content:flex-end">
+  <button onclick="closeModal('shareModal')">취소</button>
+  <button class="warn" onclick="executeSelectedShare()">📲 선택 항목 공유</button>
+ </div>
+</div></div>
 
 <div class="modal-backdrop" id="sheetLoadModal"><div class="modal" style="max-width:580px">
  <h3>시트 관리</h3>
@@ -292,7 +322,7 @@ const DEFAULT_ITEMS = {
     ["단단복숭아/16내", "박스"], ["단단복숭아/13내", "박스"], ["단단복숭아/10내", "박스"],
     ["제주감귤 2S", "박스"], ["제주감귤 S", "박스"], ["제주감귤 M", "박스"], ["제주감귤 L", "박스"], ["제주감귤 2L", "박스"],
     ["돌바나나 6수", "박스"], ["돌바나나 10수", "박스"],
-    ["골드파인애플/6수", "박스"], ["돌드파인애플/7수", "박스"],
+    ["골드파인애플/6수", "박스"], ["골드파인애플/7수", "박스"],
     ["체리", "박스"], ["용과", "박스"], ["아보카도", "박스"],
     ["골드망고/14수", "박스"], ["골드망고/16수", "박스"], ["애플망고", "박스"], ["석류", "박스"],
     ["레몬", "박스"], ["수입블루베리/소", "박스"], ["수입블루베리/대", "박스"],
@@ -482,7 +512,7 @@ function renderDeleteList() {
   $("deleteListBox").innerHTML = html || `<div class="empty">품목이 없습니다.</div>`;
 }
 
-/* ---------- 요약 / 공유 ---------- */
+/* ---------- 요약 / 선택 공유 ---------- */
 const pickedOf = col => state.items[col].filter(x => !x.isHidden && (num(x.stock) > 0 || num(x.order) > 0));
 function openSummaryModal() {
   let n = 0;
@@ -494,17 +524,49 @@ function openSummaryModal() {
   $("summaryContent").innerHTML = n ? `<div style="margin-bottom:8px;font-size:12px;color:#4b5563">총 ${n}개 (초록=발주 / 노랑=재고)</div>${parts}` : `<div class="empty">입력된 품목이 없습니다.</div>`;
   $("summaryModal").style.display = "flex";
 }
-function shareSummary() {
-  const date = $("orderDate").value || todayStr(), lines = [`[고척드림홈마트발주 ${date}]`];
-  [1,2,3,4].forEach(col => {
-    const p = pickedOf(col); if (!p.length) return;
+
+function openShareModal() {
+  $("shareColList").innerHTML = [1,2,3,4].map(col => {
+    const cnt = pickedOf(col).length;
+    return `<label class="share-chk-card">
+      <span style="display:inline-flex;align-items:center;gap:8px">
+        <input type="checkbox" class="share-col-chk" value="${col}" ${cnt > 0 ? "checked" : ""} />
+        <span>${COL_NAMES[col]}</span>
+      </span>
+      <span class="share-chk-badge">${cnt}건</span>
+    </label>`;
+  }).join("");
+  $("shareModal").style.display = "flex";
+}
+
+function toggleAllShareCols(checked) {
+  document.querySelectorAll(".share-col-chk").forEach(el => el.checked = checked);
+}
+
+function executeSelectedShare() {
+  const selectedCols = Array.from(document.querySelectorAll(".share-col-chk:checked")).map(el => Number(el.value));
+  if (!selectedCols.length) return alert("공유할 구분(야채1, 야채2, 청과, 두부)을 하나 이상 체크하세요.");
+
+  const date = $("orderDate").value || todayStr();
+  const lines = [`[고척드림홈마트발주 ${date}]`];
+  let totalCount = 0;
+
+  selectedCols.forEach(col => {
+    const p = pickedOf(col);
+    if (!p.length) return;
+    totalCount += p.length;
     lines.push(`\n<${COL_NAMES[col]}>`);
     p.forEach(x => lines.push(`- ${x.name}(${x.unit}): 재고 ${num(x.stock)} / 발주 ${num(x.order)}`));
   });
+
+  if (!totalCount) return alert("선택한 구분에 입력된 재고·발주 품목이 없습니다.");
+
+  closeModal("shareModal");
   const text = lines.join("\n");
   if (navigator.share) navigator.share({text}).catch(() => {});
-  else navigator.clipboard.writeText(text).then(() => alert("요약이 복사되었습니다. 카톡/문자에 붙여넣으세요."));
+  else navigator.clipboard.writeText(text).then(() => alert("선택한 품목 요약이 복사되었습니다. 카톡/문자에 붙여넣으세요."));
 }
+
 function clearCurrentQuantities() {
   if (!confirm("재고·발주 수량을 모두 0으로 초기화할까요?")) return;
   [1,2,3,4].forEach(c => state.items[c].forEach(x => { x.stock = 0; x.order = 0; }));
