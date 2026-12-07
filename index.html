@@ -141,9 +141,8 @@ tr.custom-divider-row td{background:#f1f5f9;color:#475569;font-size:12px;font-we
   <input type="date" id="orderDate" />
  </div>
  <div class="controls">
-  <button class="success" onclick="saveByDateWithConfirm()">💾 저장</button>
-  <button class="indigo" onclick="openSheetLoadModal()">📥 시트관리</button>
-  <button class="primary" onclick="openItemManager()">품목관리</button>
+  <button class="indigo" onclick="openSheetLoadModal()">시트</button>
+  <button class="primary" onclick="openItemManager()">품목</button>
   <button class="indigo" onclick="openSummaryModal()">요약</button>
   <button class="warn" onclick="shareSummary()">📲 공유</button>
   <button class="primary" onclick="window.print()">📄 인쇄</button>
@@ -402,7 +401,7 @@ function renderBoard() {
   });
 
   $("menuNav").innerHTML = navHtml;
-  if (!total) board.innerHTML = `<div class="empty">품목이 없습니다.<br>「품목관리」에서 추가하세요.</div>`;
+  if (!total) board.innerHTML = `<div class="empty">품목이 없습니다.<br>「품목」에서 추가하세요.</div>`;
 }
 
 $("board").addEventListener("click", e => {
@@ -527,17 +526,6 @@ async function sendSheetPayload(payload, pending, done, alertMsg) {
     setStatus(done); if (alertMsg) alert(alertMsg); return true;
   } catch (err) { setStatus("시트 전송 오류"); alert("전송 오류: " + err.message); return false; }
 }
-function recordHistory(date, flat) {
-  state.date = date; state.history[date] = flat.filter(x => num(x.order) > 0 || num(x.stock) > 0); persistState();
-}
-async function saveByDateWithConfirm() {
-  const date = $("orderDate").value || todayStr(), sheetName = state.sheetName || defaultSheetNameForDate(date);
-  if (!confirm(`날짜: ${date}\n시트명: ${sheetName}\n\n저장하시겠습니까?`)) return;
-  state.sheetName = sheetName;
-  const flat = collectVisibleFlatItems(); recordHistory(date, flat);
-  if (!localStorage.getItem(URL_KEY)) { setStatus(`${date} 로컬 저장 완료`); return alert("이 기기에 저장되었습니다. 구글 시트 연동은 ⚙️ 설정에서 URL을 입력하세요."); }
-  await sendSheetPayload({action: "saveTemplate", date, sheetName, items: flat}, `'${sheetName}' 저장 중...`, `'${sheetName}' 저장 요청 완료`, `'${sheetName}' 시트에 저장 요청을 보냈습니다.`);
-}
 function openSheetLoadModal() {
   const n = state.sheetName || defaultSheetNameForDate(state.date);
   ["newSaveSheetName", "selectedTargetSheetName", "renameTargetSheetName"].forEach(id => $(id).value = n);
@@ -558,8 +546,10 @@ async function saveNewSheetFromModal() {
   const sheetName = $("newSaveSheetName").value.trim(), date = $("orderDate").value || todayStr();
   if (!sheetName) return alert("시트 이름을 입력하세요.");
   if (!confirm(`시트명: ${sheetName}\n날짜: ${date}\n\n저장하시겠습니까?`)) return;
+  state.date = date;
   state.sheetName = sheetName;
-  const flat = collectVisibleFlatItems(); recordHistory(date, flat); renderBoard();
+  const flat = collectVisibleFlatItems();
+  persistState(); renderBoard();
   if (await sendSheetPayload({action: "saveTemplate", date, sheetName, items: flat}, `'${sheetName}' 저장 중...`, `'${sheetName}' 저장 요청 완료`, `'${sheetName}' 시트에 저장 요청을 보냈습니다.`)) {
     $("selectedTargetSheetName").value = sheetName; $("renameTargetSheetName").value = sheetName;
     setTimeout(fetchSheetTabList, 800);
