@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>고척드림홈마트 두부 발주표</title>
+<script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+<style>
+  *{box-sizing:border-box;font-family:"Malgun Gothic","Apple SD Gothic Neo",-apple-system,sans-serif}
+  body{margin:0;background:#e5e7eb;color:#111827}
+
+  .toolbar{
+    position:sticky;top:0;z-index:20;
+    display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;
+    padding:9px 14px;background:#111827;color:#fff;
+  }
+  .toolbar-left{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .toolbar-title{font-weight:800;font-size:14px}
+  .toolbar-meta{font-size:12px;color:#cbd5e1}
+  .toolbar-actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  button{
+    border:none;border-radius:6px;padding:6px 11px;font-size:12px;font-weight:700;
+    cursor:pointer;background:#e5e7eb;color:#111827;
+  }
+  button.primary{background:#2563eb;color:#fff}
+  button.green{background:#059669;color:#fff}
+
+  .page-wrap{display:flex;justify-content:center;padding:14px 10px 36px}
+  .paper{
+    width:210mm;min-height:297mm;background:#fff;
+    padding:9mm 8mm 8mm;
+    box-shadow:0 4px 18px rgba(0,0,0,0.16);
+    display:flex;flex-direction:column;
+  }
+
+  .sheet-top{
+    display:flex;justify-content:space-between;align-items:flex-end;
+    margin-bottom:6px;padding:0 2px;
+  }
+  .sheet-title{font-size:16px;font-weight:900;letter-spacing:-0.3px}
+  .sheet-date{font-size:11.5px;font-weight:700;color:#374151}
+
+  table.order-grid{
+    width:100%;border-collapse:collapse;table-layout:fixed;
+    border:1.8px solid #111827;
+  }
+  table.order-grid th,
+  table.order-grid td{
+    border:1px solid #374151;
+    padding:0 3px;
+    height:32px;
+    font-size:11px;
+    line-height:1.2;
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  }
+  table.order-grid th{
+    background:#e5e7eb;font-weight:800;text-align:center;height:28px;font-size:11px;
+  }
+
+  .b-end{border-right:1.8px solid #111827 !important}
+  .b-start{border-left:1.8px solid #111827 !important}
+
+  col.c-name{width:17.3%}
+  col.c-unit{width:5.4%}
+  col.c-stock{width:5.3%}
+  col.c-order{width:5.33%}
+
+  td.cell-name{
+    text-align:center;font-weight:700;letter-spacing:-0.4px;
+    background:#fff;
+  }
+  td.cell-name.hi-grey{background:#d1d5db}
+  td.cell-name.hi-amber{background:#fcd34d}
+
+  td.cell-unit{text-align:center;font-size:10px;color:#1f2937;background:#fff}
+  td.cell-stock{text-align:center;font-weight:800;font-size:12px;background:#fff;cursor:pointer}
+  td.cell-order{text-align:center;font-weight:900;font-size:12px;background:#fef08a;cursor:pointer}
+  td.cell-stock.has-val{color:#111827}
+  td.cell-order.has-val{color:#b91c1c}
+  td.empty-slot{background:#fff}
+
+  .bottom-memo{
+    margin-top:10px;
+    border:1.5px solid #111827;
+    min-height:60px;
+    padding:6px 10px;
+    display:flex;align-items:center;justify-content:space-between;gap:8px;
+    font-size:11.5px;
+  }
+  .memo-label{font-weight:800;color:#374151;white-space:nowrap}
+  .memo-text{flex:1;font-weight:800;font-size:12.5px;color:#111827;text-align:center}
+
+  @media print{
+    @page{size:A4 portrait;margin:6mm}
+    .toolbar{display:none!important}
+    body{background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    .page-wrap{padding:0}
+    .paper{
+      width:100%;min-height:auto;margin:0;padding:0;box-shadow:none;
+    }
+    table.order-grid th,
+    table.order-grid td{height:30px;font-size:10.5px}
+    .bottom-memo{min-height:54px;margin-top:8px}
+  }
+</style>
+</head>
+<body>
+  <div class="toolbar">
+    <div class="toolbar-left">
+      <div class="toolbar-title">두부 발주표 (가로 3블록 양식)</div>
+      <div class="toolbar-meta" id="metaInfo">불러오는 중...</div>
+    </div>
+    <div class="toolbar-actions">
+      <button onclick="renderGrid()">앱 수량 새로고침</button>
+      <button class="green" onclick="downloadPng()">🖼️ 이미지(PNG) 저장</button>
+      <button class="primary" onclick="window.print()">📄 인쇄 / PDF 저장</button>
+    </div>
+  </div>
+
+  <div class="page-wrap">
+    <div class="paper" id="sheetCaptureArea">
+      <div class="sheet-top">
+        <div class="sheet-title">고척드림홈마트 발주표 — 두부</div>
+        <div class="sheet-date" id="sheetDateLabel"></div>
+      </div>
+
+      <table class="order-grid">
+        <colgroup>
+          <col class="c-name"><col class="c-unit"><col class="c-stock"><col class="c-order">
+          <col class="c-name"><col class="c-unit"><col class="c-stock"><col class="c-order">
+          <col class="c-name"><col class="c-unit"><col class="c-stock"><col class="c-order">
+        </colgroup>
+        <thead>
+          <tr>
+            <th>품명</th><th>단위</th><th>재고</th><th class="b-end">발주</th>
+            <th class="b-start">품명</th><th>단위</th><th>재고</th><th class="b-end">발주</th>
+            <th class="b-start">품명</th><th>단위</th><th>재고</th><th>발주</th>
+          </tr>
+        </thead>
+        <tbody id="gridBody"></tbody>
+      </table>
+
+      <div class="bottom-memo">
+        <span class="memo-label">추가 / 비고</span>
+        <span class="memo-text" id="memoText"></span>
+      </div>
+    </div>
+  </div>
+
+<script>
+const STORAGE_KEY = "gocheok_order_state_v17";
+const CAT_ID = 4;
+const CAT_LABEL = "두부";
+
+const BLOCK1 = [
+  ["도토리","판","hi-amber"],["청포","판"],["도토리 2kg","Box"],["청포 2kg","Box"],
+  ["도토리 400g","EA"],["청포 400g","EA"],
+  ["곱슬이 3.5kg","Box","hi-amber"],["일자 3.5kg","Box","hi-amber"],["숙주 3.5kg","Box","hi-amber"],
+  ["국산봉지 300g","EA"],["수입봉지 300g","EA"],["수입봉지 600g","EA"],
+  ["숙주봉지 400g","EA"],["스프콩나물 340g","EA"],["찜용콩나물 350g","EA"]
+];
+
+const BLOCK2 = [
+  ["순두부 400g","EA","hi-amber"],["연두부 300g","EA"],["황실두부 840g","EA"],
+  ["전성두부 450g","EA"],["수제두부 450g","EA"],
+  ["국산콩두부 550g","EA","hi-amber"],["국산콩두부 300g","EA"],["팩두부 3kg","Box"],
+  ["심층수 팩두부 340g","EA"],["심층수 팩두부 550g","EA","hi-amber"],["심층수 팩두부 850g","EA"],
+  ["심층수 팩두부 1kg","EA"],["심층수 팩두부 3kg","Box"],
+  ["심층수 손두부 550g","EA"],["심층수 깨두부 550g","EA"]
+];
+
+const BLOCK3 = [
+  ["심층수 순두부 700g","EA"],
+  ["(국산)무청시래기 1kg","EA"],["국산고사리 400g","EA"],["국산도라지 400g","EA"],
+  ["국산토란 400g","EA"],["국산연근 400g","EA"],["국산고구마순 400g","EA"],
+  ["제주시래기 400g","EA"],["국산곤드레 400g","EA"],["국산우영채 700g","EA"],["우묵채 400g","EA"],
+  ["이쁜이청국장 180g","EA"],["이쁜이청국장 400g","EA"],
+  ["",""],["",""]
+];
+
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({
+  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+}[c]));
+const norm = s => String(s ?? "").replace(/\s+/g, "").toLowerCase();
+const num = v => Math.max(0, Number(v) || 0);
+
+function todayStr() {
+  const d = new Date();
+  d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
+  return d.toISOString().slice(0, 10);
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) return JSON.parse(raw);
+  } catch (e) {}
+  return null;
+}
+
+function editCell(itemName, unit, field) {
+  if (!itemName) return;
+  const state = loadState() || { date: todayStr(), items: { 1:[], 2:[], 3:[], 4:[] } };
+  if (!Array.isArray(state.items[CAT_ID])) state.items[CAT_ID] = [];
+  const list = state.items[CAT_ID];
+  let found = list.find(x => norm(x.name) === norm(itemName));
+  const cur = found ? num(found[field]) : 0;
+  const label = field === "stock" ? "재고" : "발주";
+  const nextRaw = prompt(`[${itemName}] ${label} 수량 입력 (0이면 빈칸):`, String(cur));
+  if (nextRaw === null) return;
+  const nextVal = Math.max(0, Math.floor(Number(nextRaw) || 0));
+
+  if (!found) {
+    found = { name: itemName, unit: unit || "EA", stock: 0, order: 0, isCustom: false, isHidden: false };
+    list.push(found);
+  }
+  found[field] = nextVal;
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  renderGrid();
+}
+
+function renderBlockCells(slot, qtyMap, isFirstBlock, isLastBlock) {
+  const [name, unit, hi] = slot;
+  const startCls = isFirstBlock ? "" : " b-start";
+  const endCls = isLastBlock ? "" : " b-end";
+
+  if (!name) {
+    return `
+      <td class="cell-name empty-slot${startCls}"></td>
+      <td class="cell-unit empty-slot">${esc(unit || "")}</td>
+      <td class="cell-stock empty-slot"></td>
+      <td class="cell-order empty-slot${endCls}"></td>
+    `;
+  }
+
+  const matched = qtyMap.get(norm(name));
+  const s = matched ? num(matched.stock) : 0;
+  const o = matched ? num(matched.order) : 0;
+  const u = (matched && matched.unit) ? matched.unit : unit;
+  const safeName = esc(name).replace(/'/g, "\\'");
+  const safeUnit = esc(u).replace(/'/g, "\\'");
+
+  return `
+    <td class="cell-name ${hi || ""}${startCls}" title="${esc(name)}">${esc(name)}</td>
+    <td class="cell-unit">${esc(u)}</td>
+    <td class="cell-stock ${s > 0 ? "has-val" : ""}" onclick="editCell('${safeName}','${safeUnit}','stock')">${s > 0 ? s : ""}</td>
+    <td class="cell-order ${o > 0 ? "has-val" : ""}${endCls}" onclick="editCell('${safeName}','${safeUnit}','order')">${o > 0 ? o : ""}</td>
+  `;
+}
+
+function renderGrid() {
+  const state = loadState();
+  const list = (state && state.items && Array.isArray(state.items[CAT_ID])) ? state.items[CAT_ID] : [];
+  const dateStr = (state && state.date) ? state.date : todayStr();
+  const sheetName = (state && state.sheetName) ? ` · 시트: ${state.sheetName}` : "";
+
+  document.getElementById("metaInfo").textContent =
+    `${dateStr}${sheetName} (${state ? "발주웹 저장값 연동됨" : "저장 데이터 없음 — 칸 클릭 시 직접 입력 가능"})`;
+  document.getElementById("sheetDateLabel").textContent = `일자: ${dateStr}`;
+
+  const qtyMap = new Map();
+  list.forEach(item => {
+    if (item && item.name && !item.isHidden) qtyMap.set(norm(item.name), item);
+  });
+
+  const fixedSet = new Set([...BLOCK1, ...BLOCK2, ...BLOCK3].map(r => norm(r[0])).filter(Boolean));
+  const extraItems = list.filter(x =>
+    x && !x.isHidden && x.name && !fixedSet.has(norm(x.name)) && (num(x.stock) > 0 || num(x.order) > 0 || x.isCustom)
+  );
+
+  const rowCount = Math.max(BLOCK1.length, BLOCK2.length, BLOCK3.length);
+  const rowsHtml = [];
+  for (let i = 0; i < rowCount; i++) {
+    const b1 = BLOCK1[i] || ["", ""];
+    const b2 = BLOCK2[i] || ["", ""];
+    const b3 = BLOCK3[i] || ["", ""];
+    rowsHtml.push(`<tr>
+      ${renderBlockCells(b1, qtyMap, true, false)}
+      ${renderBlockCells(b2, qtyMap, false, false)}
+      ${renderBlockCells(b3, qtyMap, false, true)}
+    </tr>`);
+  }
+  document.getElementById("gridBody").innerHTML = rowsHtml.join("");
+
+  const memoEl = document.getElementById("memoText");
+  if (extraItems.length) {
+    memoEl.textContent = extraItems.map(x => {
+      const parts = [];
+      if (num(x.stock) > 0) parts.push(`재고 ${num(x.stock)}`);
+      if (num(x.order) > 0) parts.push(`발주 ${num(x.order)}${x.unit || ""}`);
+      return `${x.name}${parts.length ? ` (${parts.join(" / ")})` : ""}`;
+    }).join("   |   ");
+  } else {
+    memoEl.textContent = "";
+  }
+}
+
+async function downloadPng() {
+  const target = document.getElementById("sheetCaptureArea");
+  if (!target || typeof html2canvas !== "function") {
+    return alert("이미지 변환 도구를 불러오지 못했습니다. 인쇄/PDF 저장을 이용해 주세요.");
+  }
+  const canvas = await html2canvas(target, {
+    scale: 2,
+    backgroundColor: "#ffffff",
+    useCORS: true
+  });
+  const state = loadState();
+  const dateStr = (state && state.date) ? state.date : todayStr();
+  const link = document.createElement("a");
+  link.download = `고척드림홈마트_${CAT_LABEL}_발주표_${dateStr}.png`;
+  link.href = canvas.toDataURL("image/png");
+  link.click();
+}
+
+renderGrid();
+</script>
+</body>
+</html>
