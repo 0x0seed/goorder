@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>고척드림홈마트 야채2 발주표</title>
+<script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+<style>
+  *{box-sizing:border-box;font-family:"Malgun Gothic","Apple SD Gothic Neo",-apple-system,sans-serif}
+  body{margin:0;background:#e5e7eb;color:#111827}
+
+  .toolbar{
+    position:sticky;top:0;z-index:20;
+    display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;
+    padding:9px 14px;background:#111827;color:#fff;
+  }
+  .toolbar-left{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .toolbar-title{font-weight:800;font-size:14px}
+  .toolbar-meta{font-size:12px;color:#cbd5e1}
+  .toolbar-actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  button{
+    border:none;border-radius:6px;padding:6px 11px;font-size:12px;font-weight:700;
+    cursor:pointer;background:#e5e7eb;color:#111827;
+  }
+  button.primary{background:#2563eb;color:#fff}
+  button.green{background:#059669;color:#fff}
+
+  .page-wrap{display:flex;justify-content:center;padding:14px 10px 36px}
+  .paper{
+    width:210mm;min-height:297mm;background:#fff;
+    padding:7mm 7mm 6mm;
+    box-shadow:0 4px 18px rgba(0,0,0,0.16);
+    display:flex;flex-direction:column;
+  }
+
+  .sheet-top{
+    display:flex;justify-content:space-between;align-items:flex-end;
+    margin-bottom:4px;padding:0 2px;
+  }
+  .sheet-title{font-size:15px;font-weight:900;letter-spacing:-0.3px}
+  .sheet-date{font-size:11px;font-weight:700;color:#374151}
+
+  table.order-grid{
+    width:100%;border-collapse:collapse;table-layout:fixed;
+    border:1.8px solid #111827;
+  }
+  table.order-grid th,
+  table.order-grid td{
+    border:1px solid #374151;
+    padding:0 2px;
+    height:21px;
+    font-size:10.2px;
+    line-height:1.15;
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  }
+  table.order-grid th{
+    background:#e5e7eb;font-weight:800;text-align:center;height:22px;font-size:10.5px;
+  }
+
+  .b-end{border-right:1.8px solid #111827 !important}
+  .b-start{border-left:1.8px solid #111827 !important}
+
+  col.c-name{width:17.3%}
+  col.c-unit{width:5.4%}
+  col.c-stock{width:5.3%}
+  col.c-order{width:5.33%}
+
+  td.cell-name{
+    text-align:center;font-weight:700;letter-spacing:-0.4px;
+    background:#fff;
+  }
+  td.cell-name.hi-grey{background:#d1d5db}
+  td.cell-name.hi-amber{background:#fcd34d}
+
+  td.cell-unit{text-align:center;font-size:9.5px;color:#1f2937;background:#fff}
+  td.cell-stock{text-align:center;font-weight:800;font-size:11px;background:#fff;cursor:pointer}
+  td.cell-order{text-align:center;font-weight:900;font-size:11px;background:#fef08a;cursor:pointer}
+  td.cell-stock.has-val{color:#111827}
+  td.cell-order.has-val{color:#b91c1c}
+  td.empty-slot{background:#fff}
+
+  .bottom-memo{
+    margin-top:6px;
+    border:1.5px solid #111827;
+    min-height:38px;
+    padding:4px 8px;
+    display:flex;align-items:center;justify-content:space-between;gap:8px;
+    font-size:11px;
+  }
+  .memo-label{font-weight:800;color:#374151;white-space:nowrap}
+  .memo-text{flex:1;font-weight:800;font-size:12px;color:#111827;text-align:center}
+
+  @media print{
+    @page{size:A4 portrait;margin:4mm}
+    .toolbar{display:none!important}
+    body{background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    .page-wrap{padding:0}
+    .paper{
+      width:100%;min-height:auto;margin:0;padding:0;box-shadow:none;
+    }
+    table.order-grid th,
+    table.order-grid td{height:19.5px;font-size:9.8px}
+    .bottom-memo{min-height:32px;margin-top:4px}
+  }
+</style>
+</head>
+<body>
+  <div class="toolbar">
+    <div class="toolbar-left">
+      <div class="toolbar-title">야채2 발주표 (가로 3블록 양식)</div>
+      <div class="toolbar-meta" id="metaInfo">불러오는 중...</div>
+    </div>
+    <div class="toolbar-actions">
+      <button onclick="renderGrid()">앱 수량 새로고침</button>
+      <button class="green" onclick="downloadPng()">🖼️ 이미지(PNG) 저장</button>
+      <button class="primary" onclick="window.print()">📄 인쇄 / PDF 저장</button>
+    </div>
+  </div>
+
+  <div class="page-wrap">
+    <div class="paper" id="sheetCaptureArea">
+      <div class="sheet-top">
+        <div class="sheet-title">고척드림홈마트 발주표 — 야채2</div>
+        <div class="sheet-date" id="sheetDateLabel"></div>
+      </div>
+
+      <table class="order-grid">
+        <colgroup>
+          <col class="c-name"><col class="c-unit"><col class="c-stock"><col class="c-order">
+          <col class="c-name"><col class="c-unit"><col class="c-stock"><col class="c-order">
+          <col class="c-name"><col class="c-unit"><col class="c-stock"><col class="c-order">
+        </colgroup>
+        <thead>
+          <tr>
+            <th>품명</th><th>단위</th><th>재고</th><th class="b-end">발주</th>
+            <th class="b-start">품명</th><th>단위</th><th>재고</th><th class="b-end">발주</th>
+            <th class="b-start">품명</th><th>단위</th><th>재고</th><th>발주</th>
+          </tr>
+        </thead>
+        <tbody id="gridBody"></tbody>
+      </table>
+
+      <div class="bottom-memo">
+        <span class="memo-label">추가 / 비고</span>
+        <span class="memo-text" id="memoText"></span>
+      </div>
+    </div>
+  </div>
+
+<script>
+const STORAGE_KEY = "gocheok_order_state_v17";
+const CAT_ID = 2;
+const CAT_LABEL = "야채2";
+
+const BLOCK1 = [
+  ["물미역","박스"],["곰피","박스"],["파래","벌"],["톳나물","kg"],
+  ["대파","단","hi-amber"],["흙쪽파/소","단"],["흙쪽파/대","단"],["깐쪽파","단"],["실파","단"],
+  ["열무","단"],["얼갈이","단"],["부추","단","hi-amber"],["영양부추","단"],
+  ["근대","단"],["아욱","단"],["포항초","단"],["남해초","단"],["시금치","단","hi-amber"],
+  ["호박잎","단"],["깻단","단"],["고구마순","단"],["꼬들빼기","단"],
+  ["클래식샐러드","팩"],["양배추샐러드","팩"],
+  ["홍갓","단"],["청갓","단"],["돌산갓","단"],["순무","단"],["단미나리","단"],
+  ["수입마늘쫑(소)","박스"],["수입마늘쫑(대)","박스"]
+];
+
+const BLOCK2 = [
+  ["장조림메추리알","박스"],["깐메추리알 (1kg)","박스"],
+  ["전사채","박스"],["해초샐러드","박스"],["중국산고추","박스"],
+  ["깐마늘(200g)","봉지"],["깐마늘(500g)","봉지","hi-amber"],["깐마늘(1kg) 소","봉지"],
+  ["깐마늘/1kg 중","봉지"],["깐마늘(1kg) 대","봉지","hi-amber"],["깐마늘(1.8kg)","봉지"],
+  ["다진마늘 (200g)","봉지"],["다진마늘/500g","봉지"],["다진마늘 1kg","봉지"],
+  ["다진생강(200g)","봉지"],["다진생강 500g","박스"],["다진생강 1kg","박스"],["흙생강/10kg","박스"],
+  ["수삼","박스"],["고사리/중국 1kg","박스"],["도라지/중국 1kg","봉지"],
+  ["무청시래기","박스"],["배추우거지","박스"],["중국산토란줄기","박스"],["중국산고비","박스"],
+  ["중국산고구마순","박스"],["중국산연근채/1kg","박스"],
+  ["곤약 (네모난거)500g","박스"],["파래곤약","박스"],["면곤약","박스"],["우무채","박스"]
+];
+
+const BLOCK3 = [
+  ["국산고구마순","박스"],["국산무치고고사리","박스"],["국산무치고도라지","박스"],
+  ["국산토란대","박스"],["국산우영채","박스"],["국산연근채","박스"],["통연근","박스"],
+  ["국산통우엉 (4kg)","볶음"],["수입통우엉","박스"],["장마","박스"],
+  ["수입김치/대박","박스"],["청국장/180g","박스"],["청국장/400g","박스"],["청국장/1kg","박스"],
+  ["가시오가피","개"],["엄나무","개"],["옻나무","개"],
+  ["건표고 1kg","봉"],["표고슬라이스1kg","봉"],["삼계탕재료","박스"],["황기","박스"],
+  ["냉동다진마늘","박스"],["냉동다진생강","박스"],["목이버섯","팩"],
+  ["배추","망","hi-amber"],["박스햇무","박스","hi-amber"],["천수무","단"],["다발무","단"],
+  ["제주세척무","박스"],["알타리","단","hi-amber"],["",""]
+];
+
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({
+  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+}[c]));
+const norm = s => String(s ?? "").replace(/\s+/g, "").toLowerCase();
+const num = v => Math.max(0, Number(v) || 0);
+
+function todayStr() {
+  const d = new Date();
+  d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
+  return d.toISOString().slice(0, 10);
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) return JSON.parse(raw);
+  } catch (e) {}
+  return null;
+}
+
+function editCell(itemName, unit, field) {
+  if (!itemName) return;
+  const state = loadState() || { date: todayStr(), items: { 1:[], 2:[], 3:[], 4:[] } };
+  if (!Array.isArray(state.items[CAT_ID])) state.items[CAT_ID] = [];
+  const list = state.items[CAT_ID];
+  let found = list.find(x => norm(x.name) === norm(itemName));
+  const cur = found ? num(found[field]) : 0;
+  const label = field === "stock" ? "재고" : "발주";
+  const nextRaw = prompt(`[${itemName}] ${label} 수량 입력 (0이면 빈칸):`, String(cur));
+  if (nextRaw === null) return;
+  const nextVal = Math.max(0, Math.floor(Number(nextRaw) || 0));
+
+  if (!found) {
+    found = { name: itemName, unit: unit || "박스", stock: 0, order: 0, isCustom: false, isHidden: false };
+    list.push(found);
+  }
+  found[field] = nextVal;
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  renderGrid();
+}
+
+function renderBlockCells(slot, qtyMap, isFirstBlock, isLastBlock) {
+  const [name, unit, hi] = slot;
+  const startCls = isFirstBlock ? "" : " b-start";
+  const endCls = isLastBlock ? "" : " b-end";
+
+  if (!name) {
+    return `
+      <td class="cell-name empty-slot${startCls}"></td>
+      <td class="cell-unit empty-slot">${esc(unit || "")}</td>
+      <td class="cell-stock empty-slot"></td>
+      <td class="cell-order empty-slot${endCls}"></td>
+    `;
+  }
+
+  const matched = qtyMap.get(norm(name));
+  const s = matched ? num(matched.stock) : 0;
+  const o = matched ? num(matched.order) : 0;
+  const u = (matched && matched.unit) ? matched.unit : unit;
+  const safeName = esc(name).replace(/'/g, "\\'");
+  const safeUnit = esc(u).replace(/'/g, "\\'");
+
+  return `
+    <td class="cell-name ${hi || ""}${startCls}" title="${esc(name)}">${esc(name)}</td>
+    <td class="cell-unit">${esc(u)}</td>
+    <td class="cell-stock ${s > 0 ? "has-val" : ""}" onclick="editCell('${safeName}','${safeUnit}','stock')">${s > 0 ? s : ""}</td>
+    <td class="cell-order ${o > 0 ? "has-val" : ""}${endCls}" onclick="editCell('${safeName}','${safeUnit}','order')">${o > 0 ? o : ""}</td>
+  `;
+}
+
+function renderGrid() {
+  const state = loadState();
+  const list = (state && state.items && Array.isArray(state.items[CAT_ID])) ? state.items[CAT_ID] : [];
+  const dateStr = (state && state.date) ? state.date : todayStr();
+  const sheetName = (state && state.sheetName) ? ` · 시트: ${state.sheetName}` : "";
+
+  document.getElementById("metaInfo").textContent =
+    `${dateStr}${sheetName} (${state ? "발주웹 저장값 연동됨" : "저장 데이터 없음 — 칸 클릭 시 직접 입력 가능"})`;
+  document.getElementById("sheetDateLabel").textContent = `일자: ${dateStr}`;
+
+  const qtyMap = new Map();
+  list.forEach(item => {
+    if (item && item.name && !item.isHidden) qtyMap.set(norm(item.name), item);
+  });
+
+  const fixedSet = new Set([...BLOCK1, ...BLOCK2, ...BLOCK3].map(r => norm(r[0])).filter(Boolean));
+  const extraItems = list.filter(x =>
+    x && !x.isHidden && x.name && !fixedSet.has(norm(x.name)) && (num(x.stock) > 0 || num(x.order) > 0 || x.isCustom)
+  );
+
+  const rowCount = Math.max(BLOCK1.length, BLOCK2.length, BLOCK3.length);
+  const rowsHtml = [];
+  for (let i = 0; i < rowCount; i++) {
+    const b1 = BLOCK1[i] || ["", ""];
+    const b2 = BLOCK2[i] || ["", ""];
+    const b3 = BLOCK3[i] || ["", ""];
+    rowsHtml.push(`<tr>
+      ${renderBlockCells(b1, qtyMap, true, false)}
+      ${renderBlockCells(b2, qtyMap, false, false)}
+      ${renderBlockCells(b3, qtyMap, false, true)}
+    </tr>`);
+  }
+  document.getElementById("gridBody").innerHTML = rowsHtml.join("");
+
+  const memoEl = document.getElementById("memoText");
+  if (extraItems.length) {
+    memoEl.textContent = extraItems.map(x => {
+      const parts = [];
+      if (num(x.stock) > 0) parts.push(`재고 ${num(x.stock)}`);
+      if (num(x.order) > 0) parts.push(`발주 ${num(x.order)}${x.unit || ""}`);
+      return `${x.name}${parts.length ? ` (${parts.join(" / ")})` : ""}`;
+    }).join("   |   ");
+  } else {
+    memoEl.textContent = "";
+  }
+}
+
+async function downloadPng() {
+  const target = document.getElementById("sheetCaptureArea");
+  if (!target || typeof html2canvas !== "function") {
+    return alert("이미지 변환 도구를 불러오지 못했습니다. 인쇄/PDF 저장을 이용해 주세요.");
+  }
+  const canvas = await html2canvas(target, {
+    scale: 2,
+    backgroundColor: "#ffffff",
+    useCORS: true
+  });
+  const state = loadState();
+  const dateStr = (state && state.date) ? state.date : todayStr();
+  const link = document.createElement("a");
+  link.download = `고척드림홈마트_${CAT_LABEL}_발주표_${dateStr}.png`;
+  link.href = canvas.toDataURL("image/png");
+  link.click();
+}
+
+renderGrid();
+</script>
+</body>
+</html>
