@@ -69,15 +69,17 @@
     text-align:center;font-weight:700;letter-spacing:-0.45px;
     background:#fff;
   }
-  td.cell-name.hi-grey{background:#d1d5db}
-  td.cell-name.hi-amber{background:#fcd34d}
+  td.cell-name.hi-grey{background:#e5e7eb}
 
   td.cell-unit{text-align:center;font-size:9.3px;color:#1f2937;background:#fff}
   td.cell-stock{text-align:center;font-weight:800;font-size:10.6px;background:#fff;cursor:pointer}
-  td.cell-order{text-align:center;font-weight:900;font-size:10.6px;background:#fef08a;cursor:pointer}
-  td.cell-stock.has-val{color:#111827}
-  td.cell-order.has-val{color:#b91c1c}
+  td.cell-order{text-align:center;font-weight:900;font-size:10.6px;background:#fff;cursor:pointer}
   td.empty-slot{background:#fff}
+
+  /* 수량 상태별 색상: 재고만=노란색, 발주만=초록색, 재고+발주=파란색 */
+  td.st-stock{background:#fef9c3 !important;color:#111827}
+  td.st-order{background:#dcfce7 !important;color:#14532d}
+  td.st-both{background:#dbeafe !important;color:#1e3a8a}
 
   .bottom-memo{
     margin-top:5px;
@@ -154,15 +156,15 @@ const CAT_LABEL = "야채1";
 
 const BLOCK1 = [
   ["꽃상추","박스"],["청상추","박스"],["포기상추","박스"],["쫑상추","박스"],
-  ["100속깻잎","박스"],["봉지추부깻잎","박스","hi-amber"],["바라깻잎","박스"],["순바라깻잎","박스"],["1kg참깻잎","박스"],
+  ["100속깻잎","박스"],["봉지추부깻잎","박스"],["바라깻잎","박스"],["순바라깻잎","박스"],["1kg참깻잎","박스"],
   ["청경채","박스"],["치커리","봉지"],["쑥갓","박스"],["모듬쌈","봉지"],
-  ["알배기배추","박스","hi-amber"],["봄동","박스"],["섬초","박스"],
+  ["알배기배추","박스"],["봄동","박스"],["섬초","박스"],
   ["",""],
   ["시금치","박스"],["근대","박스"],["아욱","박스"],["열무","단"],["얼갈이","박스"],
   ["참나물","박스"],["돈나물","박스"],["쫑취나물","박스"],["참취나물","박스"],
   ["돌미나리","박스"],["청도미나리","단"],
   ["국산브로콜리","박스","hi-grey"],["중국브로콜리","박스","hi-grey"],["적채","박스"],
-  ["양상추/국산","박스","hi-amber"],["양상추/중국","kg"],["비트","kg"],
+  ["양상추/국산","박스"],["양상추/중국","kg"],["비트","kg"],
   ["무순/소","팩"],["무순/대","팩"],["베이비/소","팩"],["베이비/대","팩"],["새싹/소","팩"],["새싹/대","팩"],
   ["아스파라거스","kg"],["파세리","kg"]
 ];
@@ -170,9 +172,9 @@ const BLOCK1 = [
 const BLOCK2 = [
   ["감자 (10kg) 대","박스"],["감자 (10kg) 특","박스"],
   ["햇감자 (20kg) 왕특","박스"],["저장감자 (20kg) 왕특","박스"],["저장감자(20kg) 대 2번","박스"],["조림감자","박스"],
-  ["흙당근/특","박스","hi-amber"],["흙당근/상","박스"],["세척당근/중국산","박스"],
+  ["흙당근/특","박스"],["흙당근/상","박스"],["세척당근/중국산","박스"],
   ["밤고구마/진열용(상)","박스"],["밤고구마/소","박스"],["호박고구마/진열(상)","박스"],["호박고구마/소","박스"],["토울밤고구마/긴특","박스"],
-  ["양배추 42망","망","hi-amber"],["제주구좌향당근","박스"],
+  ["양배추 42망","망"],["제주구좌향당근","박스"],
   ["","망"],
   ["양파/소","망"],["양파/대","망"],["장아찌양파/대","망"],["적양파/중","망"],["양파/12kg","망"],["양파/15kg","망"],
   ["쑥","4kg","hi-grey"],["방풍나물","박스"],["달래","kg","hi-grey"],["속새 (씀바귀)","박스"],
@@ -186,7 +188,7 @@ const BLOCK3 = [
   ["참송이버섯/팩","박스"],["백오이/50입 상","박스"],["백오이/50입 특","박스"],["백오이/100입","박스"],
   ["인큐애호박","박스"],["일반애호박","박스"],["둥근호박","팩"],["가지","박스"],
   ["단호박 10 11수","박스"],["미니단호박","박스"],["쥬키니호박/상 특","박스"],["청오이","박스"],["노각","박스"],
-  ["스치느타리/2kg","박스"],["맛느타리버섯","박스","hi-amber"],["봉지새송이","박스"],["새송이/500g 도시락","박스"],
+  ["스치느타리/2kg","박스"],["맛느타리버섯","박스"],["봉지새송이","박스"],["새송이/500g 도시락","박스"],
   ["병팽이버섯","박스"],["팽이버섯","박스"],["표고버섯/특","kg"],["표고버섯/하","콘티"],
   ["양송이버섯","박스"],["총알새송이","봉지"],["박스새송이/2kg","박스"],["백만송이","박스"],["만가닥버섯","박스"],
   ["꽈리고추/특","박스"],["꽈리고추/상","박스"],["청양고추/특","박스"],["청양고추/상","박스"],["청양고추/반홍","박스"],
@@ -214,6 +216,13 @@ function loadState() {
     if (raw) return JSON.parse(raw);
   } catch (e) {}
   return null;
+}
+
+function getStatusClass(s, o) {
+  if (s > 0 && o > 0) return "st-both";
+  if (o > 0) return "st-order";
+  if (s > 0) return "st-stock";
+  return "";
 }
 
 function editCell(itemName, unit, field) {
@@ -257,12 +266,14 @@ function renderBlockCells(slot, qtyMap, isFirstBlock, isLastBlock) {
   const u = (matched && matched.unit) ? matched.unit : unit;
   const safeName = esc(name).replace(/'/g, "\\'");
   const safeUnit = esc(u).replace(/'/g, "\\'");
+  const stCls = getStatusClass(s, o);
+  const nameCls = stCls ? stCls : (hi || "");
 
   return `
-    <td class="cell-name ${hi || ""}${startCls}" title="${esc(name)}">${esc(name)}</td>
-    <td class="cell-unit">${esc(u)}</td>
-    <td class="cell-stock ${s > 0 ? "has-val" : ""}" onclick="editCell('${safeName}','${safeUnit}','stock')">${s > 0 ? s : ""}</td>
-    <td class="cell-order ${o > 0 ? "has-val" : ""}${endCls}" onclick="editCell('${safeName}','${safeUnit}','order')">${o > 0 ? o : ""}</td>
+    <td class="cell-name ${nameCls}${startCls}" title="${esc(name)}">${esc(name)}</td>
+    <td class="cell-unit ${stCls}">${esc(u)}</td>
+    <td class="cell-stock ${stCls}" onclick="editCell('${safeName}','${safeUnit}','stock')">${s > 0 ? s : ""}</td>
+    <td class="cell-order ${stCls}${endCls}" onclick="editCell('${safeName}','${safeUnit}','order')">${o > 0 ? o : ""}</td>
   `;
 }
 
