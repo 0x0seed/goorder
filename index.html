@@ -48,7 +48,8 @@ header{position:sticky;top:0;z-index:20;background:#111827;color:#fff;padding:10
   padding:1px 7px;font-size:11px;font-weight:700;line-height:1.3;
 }
 
-input[type=date],input[type=text],select{padding:7px 8px;border-radius:6px;border:1px solid #cbd5e1;font-size:13px}
+input[type=date],input[type=text],select,textarea{padding:7px 8px;border-radius:6px;border:1px solid #cbd5e1;font-size:13px}
+textarea{font-family:inherit;resize:vertical}
 button{border:none;border-radius:6px;padding:8px 11px;font-size:12px;font-weight:600;cursor:pointer;background:#e5e7eb;color:#111827}
 button.primary{background:#2563eb;color:#fff}button.success{background:#059669;color:#fff}
 button.warn{background:#d97706;color:#fff}button.indigo{background:#4f46e5;color:#fff}
@@ -77,7 +78,17 @@ tr.filtered{display:none}
 .qty-input.order-active{background:#86efac;border-color:#16a34a;font-weight:700}
 .qty-input.return-active{background:#f9a8d4;border-color:#db2777;font-weight:700}
 
-tr.custom-divider-row td{background:#f1f5f9;color:#475569;font-size:12px;font-weight:700;padding:5px;border-top:2px solid #64748b;border-bottom:2px solid #64748b}
+.board-footer-memo{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:10px 12px;background:#f8fafc;border-top:1px solid #e5e7eb;
+}
+.board-memo-preview{
+  flex:1;min-width:0;font-size:13px;color:#334155;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.board-memo-preview.has-memo{color:#0f172a;font-weight:600}
+.board-memo-preview .memo-placeholder{color:#94a3b8;font-weight:400}
+
 .qty-box{display:inline-flex;align-items:center;gap:2px}
 .qty-btn{width:28px;height:31px;padding:0;font-size:16px;border-radius:5px;background:#e2e8f0}
 .qty-btn:active{background:#94a3b8}
@@ -202,16 +213,19 @@ td.pcell-return.has-val{color:#be185d}
 .paper-memo{
   margin-top:5px;
   border:1.5px solid #111827;
-  min-height:32px;
-  padding:3px 8px;
+  min-height:36px;
+  padding:4px 8px;
   display:flex;align-items:center;justify-content:space-between;gap:8px;
   font-size:10.5px;
 }
 .paper-memo-label{font-weight:800;color:#374151;white-space:nowrap}
-.paper-memo-text{flex:1;font-weight:800;font-size:11.5px;color:#111827;text-align:center}
+.paper-memo-text{
+  flex:1;font-weight:800;font-size:11px;color:#111827;text-align:left;
+  white-space:pre-wrap;word-break:break-word;line-height:1.25;
+}
 
 @media screen and (max-width:720px){
- input[type=text],input[type=date],select,.qty-input{font-size:16px}
+ input[type=text],input[type=date],select,textarea,.qty-input{font-size:16px}
  .qty-btn{width:24px;height:30px;font-size:15px}
  .qty-input{width:36px;height:30px;font-size:14px}
 }
@@ -242,7 +256,7 @@ td.pcell-return.has-val{color:#be185d}
  .paper-sheet[data-cat="2"] table.paper-grid td{height:19.5px;font-size:9.8px}
  .paper-sheet[data-cat="3"] table.paper-grid td{height:20.2px;font-size:9.8px}
  .paper-sheet[data-cat="4"] table.paper-grid td{height:29px;font-size:10.3px}
- .paper-memo{min-height:28px;margin-top:4px}
+ .paper-memo{min-height:32px;margin-top:4px}
 }
 </style>
 </head>
@@ -269,6 +283,22 @@ td.pcell-return.has-val{color:#be185d}
 </header>
 
 <div class="container"><div class="board-wrap" id="board"></div></div>
+
+<!-- 메모 추가/수정 모달 -->
+<div class="modal-backdrop" id="memoModal"><div class="modal" style="max-width:520px">
+ <h3 id="memoModalTitle">추가 / 비고 메모</h3>
+ <div class="modal-section">
+  <h4>전달사항 및 긴 메모 입력 (표 하단 비고 칸에 반영)</h4>
+  <textarea id="memoTextarea" rows="5" style="width:100%" placeholder="예: 오전 8시 이전 납품 요청, 상태 좋은 물건으로 선별 부탁드립니다 등 긴 문장을 입력하세요."></textarea>
+ </div>
+ <div style="display:flex;gap:8px;justify-content:space-between;align-items:center">
+  <button type="button" class="danger-sm" onclick="clearMemoInput()">메모 지우기</button>
+  <div style="display:flex;gap:8px">
+   <button type="button" onclick="closeModal('memoModal')">취소</button>
+   <button type="button" class="primary" onclick="saveMemoModal()">저장</button>
+  </div>
+ </div>
+</div></div>
 
 <!-- 종이 발주표(야채1, 야채2, 청과, 두부) PNG 저장 / PDF 인쇄 모달 -->
 <div class="print-modal-backdrop" id="paperPrintModal">
@@ -477,7 +507,6 @@ const STORAGE_KEY = "gocheok_order_state_v17";
 const URL_KEY = "gocheok_script_url_v1";
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const norm = s => String(s ?? "").replace(/\s+/g, "").toLowerCase();
 const uid = c => `${c}_${Date.now().toString(36)}${Math.random().toString(36).slice(2,6)}`;
 const num = v => Math.max(0, Number(v) || 0);
 
@@ -493,7 +522,7 @@ function freshState() {
     items[c] = DEFAULT_ITEMS[c].map(([name, unit]) =>
       ({id: uid(c), origName: name, name, unit, stock: 0, order: 0, returnQty: 0, isCustom: false, isHidden: false}));
   });
-  return {date: todayStr(), sheetName: defaultSheetNameForDate(todayStr()), items, history: {}};
+  return {date: todayStr(), sheetName: defaultSheetNameForDate(todayStr()), items, memos: {1:"",2:"",3:"",4:""}, history: {}};
 }
 
 function loadState() {
@@ -513,6 +542,7 @@ function loadState() {
         if (!x.origName) x.origName = x.name;
         if (typeof x.returnQty !== "number") x.returnQty = num(x.returnQty);
       }));
+      s.memos = Object.assign({1:"",2:"",3:"",4:""}, s.memos || {});
       s.history = s.history || {};
       return s;
     }
@@ -524,7 +554,7 @@ function persistState() {
   try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
   catch (e) { setStatus("⚠ 브라우저 저장 실패"); }
 }
-let state = loadState(), editingTarget = null, sheetTabsCache = [], activeMenu = 1, activePaperCat = "1";
+let state = loadState(), editingTarget = null, memoTargetCol = null, sheetTabsCache = [], activeMenu = 1, activePaperCat = "1";
 persistState();
 const setStatus = m => $("statusText").textContent = m;
 const shouldPrintItem = x => !x.isHidden && (num(x.stock) > 0 || num(x.order) > 0 || num(x.returnQty) > 0 || !!x.isCustom);
@@ -558,13 +588,9 @@ function renderBoard() {
 
     navHtml += `<button type="button" class="menu-link ${isSelected ? "active" : ""}" data-menu="${col}">${COL_NAMES[col]}${ordCnt ? `<span class="menu-count">${ordCnt}</span>` : ""}</button>`;
 
-    let rows = "", divider = false;
+    let rows = "";
     list.forEach(x => {
       if (x.isHidden) return;
-      if (x.isCustom && !divider) {
-        divider = true;
-        rows += `<tr class="custom-divider-row"><td colspan="${isDubu ? 5 : 4}">▼ 추가 품목 ▼</td></tr>`;
-      }
       const hs = num(x.stock) > 0, ho = num(x.order) > 0, hr = isDubu && num(x.returnQty) > 0;
       const cls = [
         hs && "has-stock",
@@ -583,6 +609,7 @@ function renderBoard() {
       </tr>`;
     });
 
+    const memoText = String((state.memos && state.memos[col]) || "").trim();
     const card = document.createElement("div");
     card.className = "col-card" + (list.some(shouldPrintItem) ? "" : " print-empty-col") + (isSelected ? "" : " menu-hidden");
     const rightSummary = isDubu ? `발주: ${ord} / 반품: ${ret}` : `발주 합계: ${ord}`;
@@ -590,12 +617,40 @@ function renderBoard() {
       ? `<tr><th>품명</th><th>단위</th><th>재고</th><th>발주</th><th>반품</th></tr>`
       : `<tr><th>품명</th><th>단위</th><th>재고</th><th>발주</th></tr>`;
     card.innerHTML = `<div class="col-title"><span>${COL_NAMES[col]}</span><span>${rightSummary}</span></div>
-      <table><thead>${headCols}</thead><tbody>${rows}</tbody></table>`;
+      <table><thead>${headCols}</thead><tbody>${rows}</tbody></table>
+      <div class="board-footer-memo">
+        <div class="board-memo-preview ${memoText ? "has-memo" : ""}">${memoText ? esc(memoText) : `<span class="memo-placeholder">비고·전달사항 메모 없음</span>`}</div>
+        <button type="button" class="indigo" onclick="openMemoModal(${col})">메모 추가</button>
+      </div>`;
     board.appendChild(card);
   });
 
   $("menuNav").innerHTML = navHtml;
   if (!total) board.innerHTML = `<div class="empty">품목이 없습니다.<br>「품목」에서 추가하세요.</div>`;
+}
+
+/* ---------- 메모 추가 / 수정 ---------- */
+function openMemoModal(col) {
+  memoTargetCol = Number(col);
+  $("memoModalTitle").textContent = `${COL_NAMES[memoTargetCol]} — 추가 / 비고 메모`;
+  $("memoTextarea").value = String((state.memos && state.memos[memoTargetCol]) || "");
+  $("memoModal").style.display = "flex";
+  setTimeout(() => $("memoTextarea").focus(), 30);
+}
+function clearMemoInput() {
+  $("memoTextarea").value = "";
+  $("memoTextarea").focus();
+}
+function saveMemoModal() {
+  if (!memoTargetCol) return;
+  state.memos = state.memos || {1:"",2:"",3:"",4:""};
+  state.memos[memoTargetCol] = $("memoTextarea").value.trim();
+  persistState();
+  renderBoard();
+  if ($("paperPrintModal").style.display === "flex") renderAllPaperSheets();
+  closeModal("memoModal");
+  setStatus(`${COL_NAMES[memoTargetCol]} 비고 메모 저장됨`);
+  memoTargetCol = null;
 }
 
 $("board").addEventListener("click", e => {
@@ -628,7 +683,6 @@ function getBlockStatusClass(s, o, r) {
   return "";
 }
 
-/* 숨김(isHidden)이 아닌 품목만 현재 앱 순서(state.items[catId])대로 블록 1·2·3에 순차 채움 */
 function buildDynamicPaperBlocks(catId) {
   const counts = PAPER_BLOCK_ROWS[catId] || { b1: 30, b2: 30, b3: 30 };
   const visibleItems = (state.items[catId] || []).filter(x => x && !x.isHidden);
@@ -698,16 +752,21 @@ function buildPaperSheetHtml(catId) {
     </tr>`);
   }
 
-  /* 3블록 칸 수를 초과한 추가 품목만 하단 비고에 표시 */
-  const memoStr = blocks.overflowItems.length
-    ? blocks.overflowItems.map(x => {
-        const parts = [];
-        if (num(x.stock) > 0) parts.push(`재고 ${num(x.stock)}`);
-        if (num(x.order) > 0) parts.push(`발주 ${num(x.order)}${x.unit || ""}`);
-        if (isDubu && num(x.returnQty) > 0) parts.push(`반품 ${num(x.returnQty)}${x.unit || ""}`);
-        return `${x.name}${parts.length ? ` (${parts.join(" / ")})` : ""}`;
-      }).join("   |   ")
-    : "";
+  const memoParts = [];
+  const customMemo = String((state.memos && state.memos[catId]) || "").trim();
+  if (customMemo) memoParts.push(customMemo);
+
+  if (blocks.overflowItems.length) {
+    const extraStr = blocks.overflowItems.map(x => {
+      const parts = [];
+      if (num(x.stock) > 0) parts.push(`재고 ${num(x.stock)}`);
+      if (num(x.order) > 0) parts.push(`발주 ${num(x.order)}${x.unit || ""}`);
+      if (isDubu && num(x.returnQty) > 0) parts.push(`반품 ${num(x.returnQty)}${x.unit || ""}`);
+      return `${x.name}${parts.length ? ` (${parts.join(" / ")})` : ""}`;
+    }).join(" / ");
+    memoParts.push(`추가품목: ${extraStr}`);
+  }
+  const memoStr = memoParts.join("   |   ");
 
   const colGroupHtml = isDubu
     ? `<colgroup>
@@ -929,7 +988,8 @@ function executeSelectedShare() {
 
   selectedCols.forEach(col => {
     const p = pickedOf(col);
-    if (!p.length) return;
+    const memo = String((state.memos && state.memos[col]) || "").trim();
+    if (!p.length && !memo) return;
     totalCount += p.length;
     lines.push(`\n<${COL_NAMES[col]}>`);
     p.forEach(x => {
@@ -939,9 +999,12 @@ function executeSelectedShare() {
         lines.push(`- ${x.name}(${x.unit}): 재고 ${num(x.stock)} / 발주 ${num(x.order)}`);
       }
     });
+    if (memo) lines.push(`※ 비고: ${memo}`);
   });
 
-  if (!totalCount) return alert("선택한 구분에 입력된 재고·발주·반품 품목이 없습니다.");
+  if (!totalCount && !selectedCols.some(c => String((state.memos && state.memos[c]) || "").trim())) {
+    return alert("선택한 구분에 입력된 재고·발주·반품 또는 메모가 없습니다.");
+  }
 
   closeModal("shareModal");
   const text = lines.join("\n");
@@ -994,7 +1057,7 @@ async function saveNewSheetFromModal() {
   state.sheetName = sheetName;
   const flat = collectVisibleFlatItems();
   persistState(); renderBoard();
-  if (await sendSheetPayload({action: "saveTemplate", date, sheetName, items: flat}, `'${sheetName}' 저장 중...`, `'${sheetName}' 저장 요청 완료`, `'${sheetName}' 시트에 저장 요청을 보냈습니다.`)) {
+  if (await sendSheetPayload({action: "saveTemplate", date, sheetName, items: flat, memos: state.memos || {}}, `'${sheetName}' 저장 중...`, `'${sheetName}' 저장 요청 완료`, `'${sheetName}' 시트에 저장 요청을 보냈습니다.`)) {
     $("selectedTargetSheetName").value = sheetName; $("renameTargetSheetName").value = sheetName;
     setTimeout(fetchSheetTabList, 800);
   }
