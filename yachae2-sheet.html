@@ -69,15 +69,17 @@
     text-align:center;font-weight:700;letter-spacing:-0.4px;
     background:#fff;
   }
-  td.cell-name.hi-grey{background:#d1d5db}
-  td.cell-name.hi-amber{background:#fcd34d}
+  td.cell-name.hi-grey{background:#e5e7eb}
 
   td.cell-unit{text-align:center;font-size:9.5px;color:#1f2937;background:#fff}
   td.cell-stock{text-align:center;font-weight:800;font-size:11px;background:#fff;cursor:pointer}
-  td.cell-order{text-align:center;font-weight:900;font-size:11px;background:#fef08a;cursor:pointer}
-  td.cell-stock.has-val{color:#111827}
-  td.cell-order.has-val{color:#b91c1c}
+  td.cell-order{text-align:center;font-weight:900;font-size:11px;background:#fff;cursor:pointer}
   td.empty-slot{background:#fff}
+
+  /* 수량 상태별 색상: 재고만=노란색, 발주만=초록색, 재고+발주=파란색 */
+  td.st-stock{background:#fef9c3 !important;color:#111827}
+  td.st-order{background:#dcfce7 !important;color:#14532d}
+  td.st-both{background:#dbeafe !important;color:#1e3a8a}
 
   .bottom-memo{
     margin-top:6px;
@@ -154,9 +156,9 @@ const CAT_LABEL = "야채2";
 
 const BLOCK1 = [
   ["물미역","박스"],["곰피","박스"],["파래","벌"],["톳나물","kg"],
-  ["대파","단","hi-amber"],["흙쪽파/소","단"],["흙쪽파/대","단"],["깐쪽파","단"],["실파","단"],
-  ["열무","단"],["얼갈이","단"],["부추","단","hi-amber"],["영양부추","단"],
-  ["근대","단"],["아욱","단"],["포항초","단"],["남해초","단"],["시금치","단","hi-amber"],
+  ["대파","단"],["흙쪽파/소","단"],["흙쪽파/대","단"],["깐쪽파","단"],["실파","단"],
+  ["열무","단"],["얼갈이","단"],["부추","단"],["영양부추","단"],
+  ["근대","단"],["아욱","단"],["포항초","단"],["남해초","단"],["시금치","단"],
   ["호박잎","단"],["깻단","단"],["고구마순","단"],["꼬들빼기","단"],
   ["클래식샐러드","팩"],["양배추샐러드","팩"],
   ["홍갓","단"],["청갓","단"],["돌산갓","단"],["순무","단"],["단미나리","단"],
@@ -166,8 +168,8 @@ const BLOCK1 = [
 const BLOCK2 = [
   ["장조림메추리알","박스"],["깐메추리알 (1kg)","박스"],
   ["전사채","박스"],["해초샐러드","박스"],["중국산고추","박스"],
-  ["깐마늘(200g)","봉지"],["깐마늘(500g)","봉지","hi-amber"],["깐마늘(1kg) 소","봉지"],
-  ["깐마늘/1kg 중","봉지"],["깐마늘(1kg) 대","봉지","hi-amber"],["깐마늘(1.8kg)","봉지"],
+  ["깐마늘(200g)","봉지"],["깐마늘(500g)","봉지"],["깐마늘(1kg) 소","봉지"],
+  ["깐마늘/1kg 중","봉지"],["깐마늘(1kg) 대","봉지"],["깐마늘(1.8kg)","봉지"],
   ["다진마늘 (200g)","봉지"],["다진마늘/500g","봉지"],["다진마늘 1kg","봉지"],
   ["다진생강(200g)","봉지"],["다진생강 500g","박스"],["다진생강 1kg","박스"],["흙생강/10kg","박스"],
   ["수삼","박스"],["고사리/중국 1kg","박스"],["도라지/중국 1kg","봉지"],
@@ -184,8 +186,8 @@ const BLOCK3 = [
   ["가시오가피","개"],["엄나무","개"],["옻나무","개"],
   ["건표고 1kg","봉"],["표고슬라이스1kg","봉"],["삼계탕재료","박스"],["황기","박스"],
   ["냉동다진마늘","박스"],["냉동다진생강","박스"],["목이버섯","팩"],
-  ["배추","망","hi-amber"],["박스햇무","박스","hi-amber"],["천수무","단"],["다발무","단"],
-  ["제주세척무","박스"],["알타리","단","hi-amber"],["",""]
+  ["배추","망"],["박스햇무","박스"],["천수무","단"],["다발무","단"],
+  ["제주세척무","박스"],["알타리","단"],["",""]
 ];
 
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({
@@ -206,6 +208,13 @@ function loadState() {
     if (raw) return JSON.parse(raw);
   } catch (e) {}
   return null;
+}
+
+function getStatusClass(s, o) {
+  if (s > 0 && o > 0) return "st-both";
+  if (o > 0) return "st-order";
+  if (s > 0) return "st-stock";
+  return "";
 }
 
 function editCell(itemName, unit, field) {
@@ -249,12 +258,14 @@ function renderBlockCells(slot, qtyMap, isFirstBlock, isLastBlock) {
   const u = (matched && matched.unit) ? matched.unit : unit;
   const safeName = esc(name).replace(/'/g, "\\'");
   const safeUnit = esc(u).replace(/'/g, "\\'");
+  const stCls = getStatusClass(s, o);
+  const nameCls = stCls ? stCls : (hi || "");
 
   return `
-    <td class="cell-name ${hi || ""}${startCls}" title="${esc(name)}">${esc(name)}</td>
-    <td class="cell-unit">${esc(u)}</td>
-    <td class="cell-stock ${s > 0 ? "has-val" : ""}" onclick="editCell('${safeName}','${safeUnit}','stock')">${s > 0 ? s : ""}</td>
-    <td class="cell-order ${o > 0 ? "has-val" : ""}${endCls}" onclick="editCell('${safeName}','${safeUnit}','order')">${o > 0 ? o : ""}</td>
+    <td class="cell-name ${nameCls}${startCls}" title="${esc(name)}">${esc(name)}</td>
+    <td class="cell-unit ${stCls}">${esc(u)}</td>
+    <td class="cell-stock ${stCls}" onclick="editCell('${safeName}','${safeUnit}','stock')">${s > 0 ? s : ""}</td>
+    <td class="cell-order ${stCls}${endCls}" onclick="editCell('${safeName}','${safeUnit}','order')">${o > 0 ? o : ""}</td>
   `;
 }
 
