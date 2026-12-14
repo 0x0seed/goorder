@@ -118,15 +118,19 @@ tr.filtered{display:none}
 .summary-row.unorder{background:#fff;border:1px solid #e2e8f0}
 .summary-row.unorder.has-stock-hint{background:#fef9c3;border-color:#eab308;font-weight:600}
 
-/* 공유 선택 체크박스 리스트 */
-.share-chk-list{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+/* 시트 공유 모달 */
+.share-chk-list{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:10px}
 .share-chk-card{
   display:flex;align-items:center;justify-content:space-between;gap:8px;
-  padding:12px;border:1.5px solid #cbd5e1;border-radius:8px;background:#fff;
-  cursor:pointer;font-size:14px;font-weight:700;
+  padding:10px 12px;border:1.5px solid #cbd5e1;border-radius:8px;background:#fff;
+  cursor:pointer;font-size:13px;font-weight:700;
 }
-.share-chk-card input[type=checkbox]{width:18px;height:18px;accent-color:#2563eb;cursor:pointer}
-.share-chk-badge{font-size:12px;font-weight:600;color:#475569;background:#f1f5f9;padding:2px 8px;border-radius:999px}
+.share-chk-card input[type=checkbox]{width:17px;height:17px;accent-color:#2563eb;cursor:pointer}
+.share-code-box{
+  width:100%;font-size:12px;line-height:1.4;background:#fff;
+  border:1px solid #cbd5e1;border-radius:6px;padding:8px;word-break:break-all;
+}
+.share-btn-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 
 /* ====== 종이 발주표(가로 3블록) 인쇄/PNG 모달 전용 스타일 ====== */
 .print-modal-backdrop{
@@ -249,6 +253,7 @@ td.pcell-return.has-val{color:#be185d}
  input[type=text],input[type=date],select,textarea,.qty-input{font-size:16px}
  .qty-btn{width:24px;height:30px;font-size:15px}
  .qty-input{width:36px;height:30px;font-size:14px}
+ .share-chk-list{grid-template-columns:1fr}
 }
 
 @media print{
@@ -294,7 +299,7 @@ td.pcell-return.has-val{color:#be185d}
   <button class="indigo" onclick="openSheetLoadModal()">시트</button>
   <button class="primary" onclick="openItemManager()">품목</button>
   <button class="indigo" onclick="openSummaryModal()">요약</button>
-  <button class="warn" onclick="openShareModal()">📲 공유</button>
+  <button class="warn" onclick="openShareModal()">📲 시트공유</button>
   <button class="primary" onclick="openPaperPrintModal()">📄 인쇄</button>
   <button onclick="openSettings()">⚙️ 설정</button>
   <button onclick="clearCurrentQuantities()">수량초기화</button>
@@ -355,23 +360,46 @@ td.pcell-return.has-val{color:#be185d}
  <div class="print-scroll-area" id="paperScrollArea"></div>
 </div>
 
-<!-- 공유 구분 선택 모달 -->
-<div class="modal-backdrop" id="shareModal"><div class="modal" style="max-width:440px">
- <h3>공유할 구분 선택</h3>
+<!-- 시트 공유 및 적용 모달 -->
+<div class="modal-backdrop" id="shareModal"><div class="modal" style="max-width:560px">
+ <h3>시트 공유 및 적용</h3>
+
  <div class="modal-section">
-  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
-   <span style="font-size:13px;color:#4b5563">공유할 항목을 체크하세요</span>
+  <h4>1. 내 시트 내보내기 / 공유 (품목·순서·숨김·메모 포함)</h4>
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+   <span style="font-size:12px;color:#4b5563">공유할 구분 선택</span>
    <div style="display:flex;gap:6px">
     <button type="button" onclick="toggleAllShareCols(true)">전체선택</button>
     <button type="button" onclick="toggleAllShareCols(false)">전체해제</button>
    </div>
   </div>
   <div class="share-chk-list" id="shareColList"></div>
+  <label class="chk" style="margin-bottom:8px">
+   <input type="checkbox" id="shareIncludeQty" /> 입력된 재고·발주·반품 수량도 함께 포함
+  </label>
+  <textarea id="exportSheetCodeBox" class="share-code-box" rows="3" readonly placeholder="시트 공유 코드가 여기에 생성됩니다"></textarea>
+  <div class="share-btn-row">
+   <button type="button" class="primary" onclick="copyExportSheetCode()">📋 공유 코드 복사</button>
+   <button type="button" class="warn" onclick="nativeShareSheetCode()">📲 카톡/문자로 보내기</button>
+   <button type="button" class="success" onclick="downloadSheetJsonFile()">💾 .json 파일 저장</button>
+   <button type="button" class="indigo" onclick="closeModal('shareModal');openPaperPrintModal()">📄 인쇄/PNG 열기</button>
+  </div>
  </div>
- <div style="display:flex;gap:8px;justify-content:flex-end">
-  <button onclick="closeModal('shareModal')">취소</button>
-  <button class="warn" onclick="executeSelectedShare()">📲 선택 항목 공유</button>
+
+ <div class="modal-section">
+  <h4>2. 공유받은 시트 적용하기 (다른 사람 시트 / 내 저장 시트)</h4>
+  <textarea id="importSheetCodeBox" class="share-code-box" rows="3" placeholder="공유받은 시트 코드(GSHEET1:...) 또는 JSON 데이터를 여기에 붙여넣으세요"></textarea>
+  <label class="chk" style="margin-top:6px">
+   <input type="checkbox" id="importKeepQty" /> 수량(재고·발주·반품)은 0으로 초기화하고 품목·순서·숨김·메모만 적용
+  </label>
+  <div class="share-btn-row">
+   <button type="button" class="success" onclick="applyImportedSheetCode()">✅ 코드로 시트 적용</button>
+   <button type="button" onclick="triggerImportJsonFile()">📂 .json 파일 불러오기</button>
+   <input type="file" id="importJsonFileInput" accept=".json,application/json,text/plain" style="display:none" onchange="handleImportJsonFile(event)" />
+  </div>
  </div>
+
+ <div style="text-align:right"><button onclick="closeModal('shareModal')">닫기</button></div>
 </div></div>
 
 <div class="modal-backdrop" id="sheetLoadModal"><div class="modal" style="max-width:580px">
@@ -546,6 +574,7 @@ const PAPER_BLOCK_ROWS = {
 
 const STORAGE_KEY = "gocheok_order_state_v17";
 const URL_KEY = "gocheok_script_url_v1";
+const SHARE_PREFIX = "GSHEET1:";
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const uid = c => `${c}_${Date.now().toString(36)}${Math.random().toString(36).slice(2,6)}`;
@@ -1040,7 +1069,7 @@ function renderDeleteList() {
   $("deleteListBox").innerHTML = html || `<div class="empty">품목이 없습니다.</div>`;
 }
 
-/* ---------- 요약 (입력 목록 / 미발주 목록) & 선택 공유 ---------- */
+/* ---------- 요약 (입력 목록 / 미발주 목록) ---------- */
 const pickedOf = col => state.items[col].filter(x =>
   !x.isHidden && (num(x.stock) > 0 || num(x.order) > 0 || (col === 4 && num(x.returnQty) > 0))
 );
@@ -1099,56 +1128,195 @@ function openSummaryModal() {
   $("summaryModal").style.display = "flex";
 }
 
+/* ---------- 시트 내보내기 / 공유 / 적용 ---------- */
+function buildShareBundle(selectedCols, includeQty) {
+  const items = {};
+  const memos = {};
+  selectedCols.forEach(col => {
+    memos[col] = String((state.memos && state.memos[col]) || "");
+    items[col] = (state.items[col] || []).map(x => ({
+      name: x.name,
+      origName: x.origName || x.name,
+      unit: x.unit || "박스",
+      isCustom: !!x.isCustom,
+      isHidden: !!x.isHidden,
+      stock: includeQty ? num(x.stock) : 0,
+      order: includeQty ? num(x.order) : 0,
+      returnQty: includeQty ? num(x.returnQty) : 0
+    }));
+  });
+  return {
+    v: 1,
+    app: "gocheok_order_web",
+    sheetName: state.sheetName || defaultSheetNameForDate(state.date),
+    date: state.date || todayStr(),
+    cols: selectedCols,
+    items,
+    memos
+  };
+}
+
+function encodeShareCode(bundle) {
+  const jsonStr = JSON.stringify(bundle);
+  const bytes = new TextEncoder().encode(jsonStr);
+  let bin = "";
+  for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+  return SHARE_PREFIX + btoa(bin);
+}
+
+function decodeShareCode(rawText) {
+  const trimmed = String(rawText || "").trim();
+  if (!trimmed) throw new Error("붙여넣은 시트 코드가 비어 있습니다.");
+  let jsonStr = trimmed;
+  if (trimmed.startsWith(SHARE_PREFIX)) {
+    const b64 = trimmed.slice(SHARE_PREFIX.length).trim();
+    const bin = atob(b64);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    jsonStr = new TextDecoder().decode(bytes);
+  }
+  const parsed = JSON.parse(jsonStr);
+  if (!parsed || typeof parsed !== "object" || !parsed.items || typeof parsed.items !== "object") {
+    throw new Error("올바른 시트 공유 형식이 아닙니다.");
+  }
+  return parsed;
+}
+
+function refreshExportShareCodeBox() {
+  const selectedCols = Array.from(document.querySelectorAll(".share-col-chk:checked")).map(el => Number(el.value));
+  const includeQty = !!$("shareIncludeQty").checked;
+  if (!selectedCols.length) {
+    $("exportSheetCodeBox").value = "";
+    return;
+  }
+  const bundle = buildShareBundle(selectedCols, includeQty);
+  $("exportSheetCodeBox").value = encodeShareCode(bundle);
+}
+
 function openShareModal() {
   $("shareColList").innerHTML = [1,2,3,4].map(col => {
-    const cnt = pickedOf(col).length;
+    const cnt = (state.items[col] || []).filter(x => !x.isHidden).length;
     return `<label class="share-chk-card">
       <span style="display:inline-flex;align-items:center;gap:8px">
-        <input type="checkbox" class="share-col-chk" value="${col}" ${cnt > 0 ? "checked" : ""} />
+        <input type="checkbox" class="share-col-chk" value="${col}" checked onchange="refreshExportShareCodeBox()" />
         <span>${COL_NAMES[col]}</span>
       </span>
-      <span class="share-chk-badge">${cnt}건</span>
+      <span style="font-size:12px;color:#475569">${cnt}품목</span>
     </label>`;
   }).join("");
+  $("shareIncludeQty").checked = false;
+  $("importSheetCodeBox").value = "";
+  $("importKeepQty").checked = true;
+  refreshExportShareCodeBox();
   $("shareModal").style.display = "flex";
 }
 
 function toggleAllShareCols(checked) {
   document.querySelectorAll(".share-col-chk").forEach(el => el.checked = checked);
+  refreshExportShareCodeBox();
 }
 
-function executeSelectedShare() {
+function copyExportSheetCode() {
+  refreshExportShareCodeBox();
+  const code = $("exportSheetCodeBox").value.trim();
+  if (!code) return alert("공유할 구분을 하나 이상 선택하세요.");
+  navigator.clipboard.writeText(code)
+    .then(() => { setStatus("시트 공유 코드 복사됨"); alert("시트 공유 코드가 복사되었습니다. 카톡이나 문자에 붙여넣어 공유하세요."); })
+    .catch(() => { $("exportSheetCodeBox").select(); alert("코드를 선택했습니다. 복사를 눌러 주세요."); });
+}
+
+function nativeShareSheetCode() {
+  refreshExportShareCodeBox();
+  const code = $("exportSheetCodeBox").value.trim();
+  if (!code) return alert("공유할 구분을 하나 이상 선택하세요.");
+  const title = `${state.sheetName || "고척드림홈마트 시트"} 공유 코드`;
+  if (navigator.share) {
+    navigator.share({ title, text: code }).catch(() => {});
+  } else {
+    copyExportSheetCode();
+  }
+}
+
+function downloadSheetJsonFile() {
   const selectedCols = Array.from(document.querySelectorAll(".share-col-chk:checked")).map(el => Number(el.value));
-  if (!selectedCols.length) return alert("공유할 구분(야채1, 야채2, 청과, 두부)을 하나 이상 체크하세요.");
+  if (!selectedCols.length) return alert("저장할 구분을 하나 이상 선택하세요.");
+  const includeQty = !!$("shareIncludeQty").checked;
+  const bundle = buildShareBundle(selectedCols, includeQty);
+  const blob = new Blob([JSON.stringify(bundle, null, 2)], { type: "application/json;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `${bundle.sheetName || "시트공유"}_${state.date || todayStr()}.json`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 500);
+  setStatus("시트 JSON 파일 저장 완료");
+}
 
-  const date = $("orderDate").value || todayStr();
-  const lines = [`[고척드림홈마트발주 ${date}]`];
-  let totalCount = 0;
+function applyBundleToState(bundle, resetQty) {
+  const targetCols = Array.isArray(bundle.cols) && bundle.cols.length
+    ? bundle.cols.map(Number).filter(c => [1,2,3,4].includes(c))
+    : Object.keys(bundle.items).map(Number).filter(c => [1,2,3,4].includes(c));
 
-  selectedCols.forEach(col => {
-    const p = pickedOf(col);
-    const memo = String((state.memos && state.memos[col]) || "").trim();
-    if (!p.length && !memo) return;
-    totalCount += p.length;
-    lines.push(`\n<${COL_NAMES[col]}>`);
-    p.forEach(x => {
-      if (col === 4) {
-        lines.push(`- ${x.name}(${x.unit}): 재고 ${num(x.stock)} / 발주 ${num(x.order)} / 반품 ${num(x.returnQty)}`);
-      } else {
-        lines.push(`- ${x.name}(${x.unit}): 재고 ${num(x.stock)} / 발주 ${num(x.order)}`);
-      }
-    });
-    if (memo) lines.push(`※ 비고: ${memo}`);
+  if (!targetCols.length) throw new Error("적용할 구분 데이터가 없습니다.");
+
+  targetCols.forEach(col => {
+    const rawList = bundle.items[col] || bundle.items[String(col)];
+    if (!Array.isArray(rawList)) return;
+    state.items[col] = rawList.map(x => ({
+      id: uid(col),
+      origName: String(x.origName || x.name || "").trim(),
+      name: String(x.name || "").trim(),
+      unit: String(x.unit || "박스").trim() || "박스",
+      isCustom: !!x.isCustom,
+      isHidden: !!x.isHidden,
+      stock: resetQty ? 0 : num(x.stock),
+      order: resetQty ? 0 : num(x.order),
+      returnQty: resetQty ? 0 : num(x.returnQty)
+    })).filter(x => x.name);
+
+    if (bundle.memos && typeof bundle.memos === "object") {
+      state.memos[col] = String(bundle.memos[col] ?? bundle.memos[String(col)] ?? "");
+    }
   });
 
-  if (!totalCount && !selectedCols.some(c => String((state.memos && state.memos[c]) || "").trim())) {
-    return alert("선택한 구분에 입력된 재고·발주·반품 또는 메모가 없습니다.");
-  }
-
+  if (bundle.sheetName) state.sheetName = String(bundle.sheetName);
+  refreshAll();
+  const colNamesTxt = targetCols.map(c => COL_NAMES[c]).join(", ");
+  setStatus(`공유 시트 적용 완료 (${colNamesTxt})`);
+  alert(`시트가 적용되었습니다.\n반영 구분: ${colNamesTxt}`);
   closeModal("shareModal");
-  const text = lines.join("\n");
-  if (navigator.share) navigator.share({text}).catch(() => {});
-  else navigator.clipboard.writeText(text).then(() => alert("선택한 품목 요약이 복사되었습니다. 카톡/문자에 붙여넣으세요."));
+}
+
+function applyImportedSheetCode() {
+  try {
+    const raw = $("importSheetCodeBox").value;
+    const bundle = decodeShareCode(raw);
+    const resetQty = !!$("importKeepQty").checked;
+    applyBundleToState(bundle, resetQty);
+  } catch (err) {
+    alert("시트 적용 실패: " + err.message);
+  }
+}
+
+function triggerImportJsonFile() {
+  $("importJsonFileInput").value = "";
+  $("importJsonFileInput").click();
+}
+
+function handleImportJsonFile(e) {
+  const file = e.target.files && e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const bundle = decodeShareCode(String(reader.result || ""));
+      const resetQty = !!$("importKeepQty").checked;
+      applyBundleToState(bundle, resetQty);
+    } catch (err) {
+      alert("파일 불러오기 실패: " + err.message);
+    }
+  };
+  reader.readAsText(file, "utf-8");
 }
 
 function clearCurrentQuantities() {
