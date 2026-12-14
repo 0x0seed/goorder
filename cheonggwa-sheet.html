@@ -48,13 +48,13 @@
   table.order-grid td{
     border:1px solid #374151;
     padding:0 2px;
-    height:20.2px;
-    font-size:10.2px;
+    height:22px;
+    font-size:10.3px;
     line-height:1.15;
     overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
   }
   table.order-grid th{
-    background:#e5e7eb;font-weight:800;text-align:center;height:22px;font-size:10.5px;
+    background:#e5e7eb;font-weight:800;text-align:center;height:23px;font-size:10.5px;
   }
 
   .b-end{border-right:1.8px solid #111827 !important}
@@ -69,20 +69,22 @@
     text-align:center;font-weight:700;letter-spacing:-0.4px;
     background:#fff;
   }
-  td.cell-name.hi-grey{background:#d1d5db}
-  td.cell-name.hi-amber{background:#fcd34d}
+  td.cell-name.hi-grey{background:#e5e7eb}
 
   td.cell-unit{text-align:center;font-size:9.5px;color:#1f2937;background:#fff}
   td.cell-stock{text-align:center;font-weight:800;font-size:11px;background:#fff;cursor:pointer}
-  td.cell-order{text-align:center;font-weight:900;font-size:11px;background:#fef08a;cursor:pointer}
-  td.cell-stock.has-val{color:#111827}
-  td.cell-order.has-val{color:#b91c1c}
+  td.cell-order{text-align:center;font-weight:900;font-size:11px;background:#fff;cursor:pointer}
   td.empty-slot{background:#fff}
+
+  /* 수량 상태별 색상: 재고만=노란색, 발주만=초록색, 재고+발주=파란색 */
+  td.st-stock{background:#fef9c3 !important;color:#111827}
+  td.st-order{background:#dcfce7 !important;color:#14532d}
+  td.st-both{background:#dbeafe !important;color:#1e3a8a}
 
   .bottom-memo{
     margin-top:6px;
     border:1.5px solid #111827;
-    min-height:36px;
+    min-height:38px;
     padding:4px 8px;
     display:flex;align-items:center;justify-content:space-between;gap:8px;
     font-size:11px;
@@ -99,8 +101,8 @@
       width:100%;min-height:auto;margin:0;padding:0;box-shadow:none;
     }
     table.order-grid th,
-    table.order-grid td{height:18.8px;font-size:9.8px}
-    .bottom-memo{min-height:30px;margin-top:4px}
+    table.order-grid td{height:20.2px;font-size:9.8px}
+    .bottom-memo{min-height:32px;margin-top:4px}
   }
 </style>
 </head>
@@ -153,44 +155,39 @@ const CAT_ID = 3;
 const CAT_LABEL = "청과";
 
 const BLOCK1 = [
-  ["부사사과/제수용","박스","hi-amber"],["콘티사과 5다이","박스"],["콘티 봉지사과","박스"],["아오리햇사과","박스"],
-  ["신고배 제수용","박스","hi-amber"],["신고배/2전","박스"],["신고배/3후","박스"],
-  ["대추방울/빨","박스","hi-amber"],["대추방울/노","박스"],["대추방울/칼라","박스"],["대추방울/흑","박스"],
+  ["부사사과/제수용","박스"],["콘티사과 5다이","박스"],["콘티 봉지사과","박스"],["아오리햇사과","박스"],
+  ["신고배 제수용","박스"],["신고배/2전","박스"],["신고배/3후","박스"],
+  ["대추방울/빨","박스"],["대추방울/노","박스"],["대추방울/칼라","박스"],["대추방울/흑","박스"],
   ["스테비아토마토","박스"],["완숙토마토/5kg","박스"],["대저토마토","박스"],["송이토마토","박스"],
   ["찰토마토/10kg","박스"],["흑토마토/2kg","박스"],
   ["참외/2후","박스"],["참외/3전","박스"],["참외/4전","박스"],["참외 5kg","박스"],
   ["수박/7Kg","통"],["수박/8Kg","통"],["수박/9Kg","통"],["복수박 3수","박스"],
-  ["머스크메론/3수","박스"],["머스크메론/4수","박스"],["백설메론","박스"],
-  ["피밤","kg"],["생율","봉지"],["건대추","박스"],["봉지대추","봉지"],["곶감/나룻배","박스"]
+  ["머스크메론/3수","박스"],["머스크메론/4수","박스"],["백설메론","박스"],["피밤","kg"]
 ];
 
 const BLOCK2 = [
+  ["생율","봉지"],["건대추","박스"],["봉지대추","봉지"],["곶감/나룻배","박스"],
   ["거봉포도 2Kg","박스"],["거봉포도 4Kg","박스"],["캠벨포도/상","박스"],["캠벨포도/특","박스"],
-  ["샤인머스켓 2kg/3수","박스","hi-amber"],["샤인머스켓 2kg/4수","박스"],["샤인머스켓 4kg","박스"],["머루포도","박스"],
+  ["샤인머스켓 2kg/3수","박스"],["샤인머스켓 2kg/4수","박스"],["샤인머스켓 4kg","박스"],["머루포도","박스"],
   ["하우스팩귤","박스"],["하우스귤 3kg","박스"],["하우스귤 5kg","박스"],
   ["자두/상","박스"],["자두/특","박스"],["자두/왕왕","박스"],
   ["연시감 2후","박스"],["연시감 2전","박스"],["연시감 3후","박스"],
-  ["단감 L","박스","hi-amber"],["단감 2L","박스"],
+  ["단감 L","박스"],["단감 2L","박스"],
   ["무화과","박스"],["사과대추","박스"],
-  ["팩복숭아/5입","박스"],["팩복숭아/6입","박스"],["팩복숭아/7입","박스"],
-  ["황도복숭아/18내","박스"],["황도복숭아/16내","박스"],["황도복숭아/13내","박스"],["황도복숭아/10내","박스"],
-  ["말랑이복숭아/18내","박스"],["말랑이복숭아/16내","박스"],["말랑이복숭아/13내","박스"],["말랑이복숭아/10내","박스"],
-  ["단단복숭아/16내","박스"]
+  ["제주감귤 2S","박스"],["제주감귤 S","박스"],["제주감귤 M","박스"],["제주감귤 L","박스"]
 ];
 
 const BLOCK3 = [
-  ["단단복숭아/13내","박스"],["단단복숭아/10내","박스"],
-  ["제주감귤 2S","박스"],["제주감귤 S","박스"],["제주감귤 M","박스","hi-amber"],
-  ["제주감귤 L","박스","hi-amber"],["제주감귤 2L","박스"],
-  ["돌바나나 6수","박스","hi-amber"],["돌바나나 10수","박스"],
+  ["제주감귤 2L","박스"],
+  ["팩딸기","박스"],["스치딸기","박스"],["감말랭이","박스"],
+  ["돌바나나 6수","박스"],["돌바나나 10수","박스"],
   ["골드파인애플/6수","박스"],["골드파인애플/7수","박스"],
   ["체리","박스"],["용과","박스"],["아보카도","박스"],
   ["골드망고/14수","박스"],["골드망고/16수","박스"],["애플망고","박스"],["석류","박스"],
   ["레몬","박스"],["수입블루베리/소","박스"],["수입블루베리/대","박스"],
-  ["오렌지/56과","박스"],["오렌지/72과","박스","hi-amber"],["오렌지/88과","박스"],
+  ["오렌지/56과","박스"],["오렌지/72과","박스"],["오렌지/88과","박스"],
   ["크림슨포도","박스"],["청포도","박스"],["수입거봉포도","박스"],["블랙사파이어포도","박스"],
-  ["그린키위/변들","박스"],["골드키위/변들","박스","hi-amber"],["그린키위/85과","박스"],["골드키위/44과","박스"],
-  ["",""]
+  ["그린키위/변들","박스"],["골드키위/변들","박스"],["그린키위/85과","박스"],["골드키위/44과","박스"]
 ];
 
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({
@@ -211,6 +208,13 @@ function loadState() {
     if (raw) return JSON.parse(raw);
   } catch (e) {}
   return null;
+}
+
+function getStatusClass(s, o) {
+  if (s > 0 && o > 0) return "st-both";
+  if (o > 0) return "st-order";
+  if (s > 0) return "st-stock";
+  return "";
 }
 
 function editCell(itemName, unit, field) {
@@ -254,12 +258,14 @@ function renderBlockCells(slot, qtyMap, isFirstBlock, isLastBlock) {
   const u = (matched && matched.unit) ? matched.unit : unit;
   const safeName = esc(name).replace(/'/g, "\\'");
   const safeUnit = esc(u).replace(/'/g, "\\'");
+  const stCls = getStatusClass(s, o);
+  const nameCls = stCls ? stCls : (hi || "");
 
   return `
-    <td class="cell-name ${hi || ""}${startCls}" title="${esc(name)}">${esc(name)}</td>
-    <td class="cell-unit">${esc(u)}</td>
-    <td class="cell-stock ${s > 0 ? "has-val" : ""}" onclick="editCell('${safeName}','${safeUnit}','stock')">${s > 0 ? s : ""}</td>
-    <td class="cell-order ${o > 0 ? "has-val" : ""}${endCls}" onclick="editCell('${safeName}','${safeUnit}','order')">${o > 0 ? o : ""}</td>
+    <td class="cell-name ${nameCls}${startCls}" title="${esc(name)}">${esc(name)}</td>
+    <td class="cell-unit ${stCls}">${esc(u)}</td>
+    <td class="cell-stock ${stCls}" onclick="editCell('${safeName}','${safeUnit}','stock')">${s > 0 ? s : ""}</td>
+    <td class="cell-order ${stCls}${endCls}" onclick="editCell('${safeName}','${safeUnit}','order')">${o > 0 ? o : ""}</td>
   `;
 }
 
