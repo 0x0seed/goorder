@@ -37,32 +37,15 @@ header{position:sticky;top:0;z-index:20;background:#111827;color:#fff;padding:10
   gap:6px;
   transition:color .15s ease, background-color .15s ease;
 }
-.menu-link:hover{
-  color:#f9fafb;
-  background:rgba(255,255,255,.04);
-}
-.menu-link.active{
-  color:#ffffff;
-  background:rgba(56,189,248,.08);
-}
+.menu-link:hover{color:#f9fafb;background:rgba(255,255,255,.04)}
+.menu-link.active{color:#ffffff;background:rgba(56,189,248,.08)}
 .menu-link.active::after{
-  content:"";
-  position:absolute;
-  left:0;
-  right:0;
-  bottom:0;
-  height:3px;
-  background:#38bdf8;
-  border-radius:2px 2px 0 0;
+  content:"";position:absolute;left:0;right:0;bottom:0;height:3px;
+  background:#38bdf8;border-radius:2px 2px 0 0;
 }
 .menu-count{
-  background:#fde047;
-  color:#111827;
-  border-radius:999px;
-  padding:1px 7px;
-  font-size:11px;
-  font-weight:700;
-  line-height:1.3;
+  background:#fde047;color:#111827;border-radius:999px;
+  padding:1px 7px;font-size:11px;font-weight:700;line-height:1.3;
 }
 
 input[type=date],input[type=text],select{padding:7px 8px;border-radius:6px;border:1px solid #cbd5e1;font-size:13px}
@@ -72,7 +55,7 @@ button.warn{background:#d97706;color:#fff}button.indigo{background:#4f46e5;color
 button.move-btn{background:#e2e8f0;padding:5px 9px}button.move-btn:disabled{opacity:.35}
 button.danger-sm{background:#fee2e2;color:#991b1b;padding:5px 9px}
 button.hide-sm{background:#fef3c7;color:#92400e;padding:5px 9px}button.hide-sm.is-hidden{background:#dcfce7;color:#166534}
-.container{max-width:920px;margin:12px auto;padding:0 10px 60px}
+.container{max-width:960px;margin:12px auto;padding:0 10px 60px}
 .board-wrap{display:block}
 @media(max-width:720px){.menu-link{padding:10px 8px;font-size:13px}}
 .col-card{background:#fff;border-radius:10px;border:1px solid #d1d5db;overflow:hidden}
@@ -84,19 +67,21 @@ th{background:#f8fafc;font-size:13px}
 td.name{text-align:left;padding-left:8px;font-weight:600;line-height:1.35}
 td.unit-cell{font-size:13px;color:#475569}
 
-/* 색상 규칙: 재고만=노란색, 발주만=초록색, 둘 다=파란색 */
+/* 색상 규칙: 재고만=노란색, 발주만=초록색, 둘 다=파란색, 반품만=연분홍 */
+tr.has-return:not(.has-stock):not(.has-order){background:#fce7f3}
 tr.has-stock{background:#fef9c3}
 tr.has-order{background:#dcfce7}
 tr.has-stock.has-order{background:#dbeafe}
 tr.filtered{display:none}
 .qty-input.stock-active{background:#fde047;border-color:#ca8a04;font-weight:700}
 .qty-input.order-active{background:#86efac;border-color:#16a34a;font-weight:700}
+.qty-input.return-active{background:#f9a8d4;border-color:#db2777;font-weight:700}
 
 tr.custom-divider-row td{background:#f1f5f9;color:#475569;font-size:12px;font-weight:700;padding:5px;border-top:2px solid #64748b;border-bottom:2px solid #64748b}
-.qty-box{display:inline-flex;align-items:center;gap:3px}
-.qty-btn{width:30px;height:32px;padding:0;font-size:17px;border-radius:5px;background:#e2e8f0}
+.qty-box{display:inline-flex;align-items:center;gap:2px}
+.qty-btn{width:28px;height:31px;padding:0;font-size:16px;border-radius:5px;background:#e2e8f0}
 .qty-btn:active{background:#94a3b8}
-.qty-input{width:44px;height:32px;text-align:center;padding:2px;border:1px solid #cbd5e1;border-radius:5px;font-size:15px;background:#fff}
+.qty-input{width:40px;height:31px;text-align:center;padding:2px;border:1px solid #cbd5e1;border-radius:5px;font-size:14px;background:#fff}
 .empty{padding:30px;text-align:center;color:#6b7280;font-size:14px}
 .modal-backdrop{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);align-items:center;justify-content:center;z-index:50;padding:12px}
 .modal{background:#fff;border-radius:10px;max-width:820px;width:100%;max-height:88vh;overflow:auto;padding:16px}
@@ -112,7 +97,10 @@ tr.custom-divider-row td{background:#f1f5f9;color:#475569;font-size:12px;font-we
 .manage-actions{display:inline-flex;gap:4px;flex-shrink:0}
 .summary-col-box{border:1px solid #cbd5e1;border-radius:8px;padding:10px;margin-bottom:10px;background:#f8fafc}
 .summary-row{padding:6px 8px;border-radius:4px;margin:4px 0;font-size:13px;display:flex;justify-content:space-between;gap:8px}
-.summary-row.order{background:#dcfce7;font-weight:700}.summary-row.stock{background:#fef9c3;font-weight:600}
+.summary-row.both{background:#dbeafe;font-weight:700}
+.summary-row.order{background:#dcfce7;font-weight:700}
+.summary-row.stock{background:#fef9c3;font-weight:600}
+.summary-row.ret{background:#fce7f3;font-weight:600}
 
 /* 공유 선택 체크박스 리스트 */
 .share-chk-list{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
@@ -177,28 +165,39 @@ table.paper-grid td{
 table.paper-grid th{
   background:#e5e7eb;font-weight:800;text-align:center;height:21px;font-size:10.2px;
 }
-/* 야채2, 청과, 두부는 행 수에 비례해 높이 여유 조정 */
 .paper-sheet[data-cat="2"] table.paper-grid td{height:21px;font-size:10.2px}
-.paper-sheet[data-cat="3"] table.paper-grid td{height:20.2px;font-size:10.2px}
-.paper-sheet[data-cat="4"] table.paper-grid td{height:31px;font-size:11px}
+.paper-sheet[data-cat="3"] table.paper-grid td{height:22px;font-size:10.3px}
+.paper-sheet[data-cat="4"] table.paper-grid td{height:31px;font-size:10.8px}
 
 .b-end{border-right:1.8px solid #111827 !important}
 .b-start{border-left:1.8px solid #111827 !important}
 
+/* 일반 4열(품명/단위/재고/발주) x 3블록 */
 col.pc-name{width:17.3%}
 col.pc-unit{width:5.4%}
 col.pc-stock{width:5.3%}
 col.pc-order{width:5.33%}
 
+/* 두부 5열(품명/단위/재고/발주/반품) x 3블록 */
+col.pc-dubu-name{width:14.8%}
+col.pc-dubu-unit{width:4.7%}
+col.pc-dubu-qty{width:4.61%}
+
+/* 기본 노란 배경 제거, 전부 흰색 기본 + 상태별 색상 적용 */
 td.pcell-name{text-align:center;font-weight:700;letter-spacing:-0.45px;background:#fff}
-td.pcell-name.hi-grey{background:#d1d5db}
-td.pcell-name.hi-amber{background:#fcd34d}
+td.pcell-name.hi-grey{background:#e5e7eb}
 td.pcell-unit{text-align:center;font-size:9.3px;color:#1f2937;background:#fff}
-td.pcell-stock{text-align:center;font-weight:800;font-size:10.6px;background:#fff}
-td.pcell-order{text-align:center;font-weight:900;font-size:10.6px;background:#fef08a}
-td.pcell-stock.has-val{color:#111827}
-td.pcell-order.has-val{color:#b91c1c}
+td.pcell-stock,
+td.pcell-order,
+td.pcell-return{text-align:center;font-weight:900;font-size:10.6px;background:#fff}
 td.pempty-slot{background:#fff}
+
+/* 상태별 블록 셀 배경색: 재고만=노란색(#fef9c3), 발주만=초록색(#dcfce7), 재고+발주=파란색(#dbeafe), 반품만=연분홍(#fce7f3) */
+td.st-stock{background:#fef9c3 !important;color:#111827}
+td.st-order{background:#dcfce7 !important;color:#14532d}
+td.st-both{background:#dbeafe !important;color:#1e3a8a}
+td.st-return{background:#fce7f3 !important;color:#9d174d}
+td.pcell-return.has-val{color:#be185d}
 
 .paper-memo{
   margin-top:5px;
@@ -213,9 +212,10 @@ td.pempty-slot{background:#fff}
 
 @media screen and (max-width:720px){
  input[type=text],input[type=date],select,.qty-input{font-size:16px}
+ .qty-btn{width:24px;height:30px;font-size:15px}
+ .qty-input{width:36px;height:30px;font-size:14px}
 }
 
-/* 실제 인쇄 / PDF 저장 시 4개 종이 발주표만 A4 한 장씩 출력 */
 @media print{
  @page{size:A4 portrait;margin:3.5mm}
  body > header,
@@ -240,8 +240,8 @@ td.pempty-slot{background:#fff}
  table.paper-grid th,
  table.paper-grid td{height:17.2px;font-size:9.4px}
  .paper-sheet[data-cat="2"] table.paper-grid td{height:19.5px;font-size:9.8px}
- .paper-sheet[data-cat="3"] table.paper-grid td{height:18.8px;font-size:9.8px}
- .paper-sheet[data-cat="4"] table.paper-grid td{height:29px;font-size:10.5px}
+ .paper-sheet[data-cat="3"] table.paper-grid td{height:20.2px;font-size:9.8px}
+ .paper-sheet[data-cat="4"] table.paper-grid td{height:29px;font-size:10.3px}
  .paper-memo{min-height:28px;margin-top:4px}
 }
 </style>
@@ -277,7 +277,7 @@ td.pempty-slot{background:#fff}
    <button type="button" class="print-tab active" data-pcat="1" onclick="selectPaperTab('1')">야채1</button>
    <button type="button" class="print-tab" data-pcat="2" onclick="selectPaperTab('2')">야채2</button>
    <button type="button" class="print-tab" data-pcat="3" onclick="selectPaperTab('3')">청과</button>
-   <button type="button" class="print-tab" data-pcat="4" onclick="selectPaperTab('4')">두부</button>
+   <button type="button" class="print-tab" data-pcat="4" onclick="selectPaperTab('4')">두부(반품포함)</button>
    <button type="button" class="print-tab" data-pcat="all" onclick="selectPaperTab('all')">전체 4장</button>
   </div>
   <div class="print-actions">
@@ -347,7 +347,7 @@ td.pempty-slot{background:#fff}
 </div></div>
 
 <div class="modal-backdrop" id="summaryModal"><div class="modal">
- <h3>재고 / 발주 요약</h3><div id="summaryContent"></div>
+ <h3>재고 / 발주 / 반품 요약</h3><div id="summaryContent"></div>
  <div style="margin-top:12px;text-align:right"><button onclick="closeModal('summaryModal')">닫기</button></div>
 </div></div>
 
@@ -436,11 +436,8 @@ const DEFAULT_ITEMS = {
     ["자두/상", "박스"], ["자두/특", "박스"], ["자두/왕왕", "박스"],
     ["연시감 2후", "박스"], ["연시감 2전", "박스"], ["연시감 3후", "박스"], ["단감 L", "박스"], ["단감 2L", "박스"],
     ["무화과", "박스"], ["사과대추", "박스"],
-    ["팩복숭아/5입", "박스"], ["팩복숭아/6입", "박스"], ["팩복숭아/7입", "박스"],
-    ["황도복숭아/18내", "박스"], ["황도복숭아/16내", "박스"], ["황도복숭아/13내", "박스"], ["황도복숭아/10내", "박스"],
-    ["말랑이복숭아/18내", "박스"], ["말랑이복숭아/16내", "박스"], ["말랑이복숭아/13내", "박스"], ["말랑이복숭아/10내", "박스"],
-    ["단단복숭아/16내", "박스"], ["단단복숭아/13내", "박스"], ["단단복숭아/10내", "박스"],
     ["제주감귤 2S", "박스"], ["제주감귤 S", "박스"], ["제주감귤 M", "박스"], ["제주감귤 L", "박스"], ["제주감귤 2L", "박스"],
+    ["팩딸기", "박스"], ["스치딸기", "박스"], ["감말랭이", "박스"],
     ["돌바나나 6수", "박스"], ["돌바나나 10수", "박스"],
     ["골드파인애플/6수", "박스"], ["골드파인애플/7수", "박스"],
     ["체리", "박스"], ["용과", "박스"], ["아보카도", "박스"],
@@ -468,29 +465,29 @@ const DEFAULT_ITEMS = {
   ]
 };
 
-/* ====== 종이 발주표(가로 3블록) 고정 레이아웃 정의 ====== */
+/* ====== 종이 발주표(가로 3블록) 고정 레이아웃 정의 (노란 배경 제거) ====== */
 const PAPER_BLOCKS = {
   1: {
     b1: [
       ["꽃상추","박스"],["청상추","박스"],["포기상추","박스"],["쫑상추","박스"],
-      ["100속깻잎","박스"],["봉지추부깻잎","박스","hi-amber"],["바라깻잎","박스"],["순바라깻잎","박스"],["1kg참깻잎","박스"],
+      ["100속깻잎","박스"],["봉지추부깻잎","박스"],["바라깻잎","박스"],["순바라깻잎","박스"],["1kg참깻잎","박스"],
       ["청경채","박스"],["치커리","봉지"],["쑥갓","박스"],["모듬쌈","봉지"],
-      ["알배기배추","박스","hi-amber"],["봄동","박스"],["섬초","박스"],
+      ["알배기배추","박스"],["봄동","박스"],["섬초","박스"],
       ["",""],
       ["시금치","박스"],["근대","박스"],["아욱","박스"],["열무","단"],["얼갈이","박스"],
       ["참나물","박스"],["돈나물","박스"],["쫑취나물","박스"],["참취나물","박스"],
       ["돌미나리","박스"],["청도미나리","단"],
       ["국산브로콜리","박스","hi-grey"],["중국브로콜리","박스","hi-grey"],["적채","박스"],
-      ["양상추/국산","박스","hi-amber"],["양상추/중국","kg"],["비트","kg"],
+      ["양상추/국산","박스"],["양상추/중국","kg"],["비트","kg"],
       ["무순/소","팩"],["무순/대","팩"],["베이비/소","팩"],["베이비/대","팩"],["새싹/소","팩"],["새싹/대","팩"],
       ["아스파라거스","kg"],["파세리","kg"]
     ],
     b2: [
       ["감자 (10kg) 대","박스"],["감자 (10kg) 특","박스"],
       ["햇감자 (20kg) 왕특","박스"],["저장감자 (20kg) 왕특","박스"],["저장감자(20kg) 대 2번","박스"],["조림감자","박스"],
-      ["흙당근/특","박스","hi-amber"],["흙당근/상","박스"],["세척당근/중국산","박스"],
+      ["흙당근/특","박스"],["흙당근/상","박스"],["세척당근/중국산","박스"],
       ["밤고구마/진열용(상)","박스"],["밤고구마/소","박스"],["호박고구마/진열(상)","박스"],["호박고구마/소","박스"],["토울밤고구마/긴특","박스"],
-      ["양배추 42망","망","hi-amber"],["제주구좌향당근","박스"],
+      ["양배추 42망","망"],["제주구좌향당근","박스"],
       ["","망"],
       ["양파/소","망"],["양파/대","망"],["장아찌양파/대","망"],["적양파/중","망"],["양파/12kg","망"],["양파/15kg","망"],
       ["쑥","4kg","hi-grey"],["방풍나물","박스"],["달래","kg","hi-grey"],["속새 (씀바귀)","박스"],
@@ -503,7 +500,7 @@ const PAPER_BLOCKS = {
       ["참송이버섯/팩","박스"],["백오이/50입 상","박스"],["백오이/50입 특","박스"],["백오이/100입","박스"],
       ["인큐애호박","박스"],["일반애호박","박스"],["둥근호박","팩"],["가지","박스"],
       ["단호박 10 11수","박스"],["미니단호박","박스"],["쥬키니호박/상 특","박스"],["청오이","박스"],["노각","박스"],
-      ["스치느타리/2kg","박스"],["맛느타리버섯","박스","hi-amber"],["봉지새송이","박스"],["새송이/500g 도시락","박스"],
+      ["스치느타리/2kg","박스"],["맛느타리버섯","박스"],["봉지새송이","박스"],["새송이/500g 도시락","박스"],
       ["병팽이버섯","박스"],["팽이버섯","박스"],["표고버섯/특","kg"],["표고버섯/하","콘티"],
       ["양송이버섯","박스"],["총알새송이","봉지"],["박스새송이/2kg","박스"],["백만송이","박스"],["만가닥버섯","박스"],
       ["꽈리고추/특","박스"],["꽈리고추/상","박스"],["청양고추/특","박스"],["청양고추/상","박스"],["청양고추/반홍","박스"],
@@ -516,9 +513,9 @@ const PAPER_BLOCKS = {
   2: {
     b1: [
       ["물미역","박스"],["곰피","박스"],["파래","벌"],["톳나물","kg"],
-      ["대파","단","hi-amber"],["흙쪽파/소","단"],["흙쪽파/대","단"],["깐쪽파","단"],["실파","단"],
-      ["열무","단"],["얼갈이","단"],["부추","단","hi-amber"],["영양부추","단"],
-      ["근대","단"],["아욱","단"],["포항초","단"],["남해초","단"],["시금치","단","hi-amber"],
+      ["대파","단"],["흙쪽파/소","단"],["흙쪽파/대","단"],["깐쪽파","단"],["실파","단"],
+      ["열무","단"],["얼갈이","단"],["부추","단"],["영양부추","단"],
+      ["근대","단"],["아욱","단"],["포항초","단"],["남해초","단"],["시금치","단"],
       ["호박잎","단"],["깻단","단"],["고구마순","단"],["꼬들빼기","단"],
       ["클래식샐러드","팩"],["양배추샐러드","팩"],
       ["홍갓","단"],["청갓","단"],["돌산갓","단"],["순무","단"],["단미나리","단"],
@@ -527,8 +524,8 @@ const PAPER_BLOCKS = {
     b2: [
       ["장조림메추리알","박스"],["깐메추리알 (1kg)","박스"],
       ["전사채","박스"],["해초샐러드","박스"],["중국산고추","박스"],
-      ["깐마늘(200g)","봉지"],["깐마늘(500g)","봉지","hi-amber"],["깐마늘(1kg) 소","봉지"],
-      ["깐마늘/1kg 중","봉지"],["깐마늘(1kg) 대","봉지","hi-amber"],["깐마늘(1.8kg)","봉지"],
+      ["깐마늘(200g)","봉지"],["깐마늘(500g)","봉지"],["깐마늘(1kg) 소","봉지"],
+      ["깐마늘/1kg 중","봉지"],["깐마늘(1kg) 대","봉지"],["깐마늘(1.8kg)","봉지"],
       ["다진마늘 (200g)","봉지"],["다진마늘/500g","봉지"],["다진마늘 1kg","봉지"],
       ["다진생강(200g)","봉지"],["다진생강 500g","박스"],["다진생강 1kg","박스"],["흙생강/10kg","박스"],
       ["수삼","박스"],["고사리/중국 1kg","박스"],["도라지/중국 1kg","봉지"],
@@ -544,62 +541,59 @@ const PAPER_BLOCKS = {
       ["가시오가피","개"],["엄나무","개"],["옻나무","개"],
       ["건표고 1kg","봉"],["표고슬라이스1kg","봉"],["삼계탕재료","박스"],["황기","박스"],
       ["냉동다진마늘","박스"],["냉동다진생강","박스"],["목이버섯","팩"],
-      ["배추","망","hi-amber"],["박스햇무","박스","hi-amber"],["천수무","단"],["다발무","단"],
-      ["제주세척무","박스"],["알타리","단","hi-amber"],["",""]
+      ["배추","망"],["박스햇무","박스"],["천수무","단"],["다발무","단"],
+      ["제주세척무","박스"],["알타리","단"],["",""]
     ]
   },
   3: {
+    /* 복숭아 14종 삭제 -> 중간 자리에 제주감귤 5종 배치 + 팩딸기, 스치딸기, 감말랭이 추가 */
     b1: [
-      ["부사사과/제수용","박스","hi-amber"],["콘티사과 5다이","박스"],["콘티 봉지사과","박스"],["아오리햇사과","박스"],
-      ["신고배 제수용","박스","hi-amber"],["신고배/2전","박스"],["신고배/3후","박스"],
-      ["대추방울/빨","박스","hi-amber"],["대추방울/노","박스"],["대추방울/칼라","박스"],["대추방울/흑","박스"],
+      ["부사사과/제수용","박스"],["콘티사과 5다이","박스"],["콘티 봉지사과","박스"],["아오리햇사과","박스"],
+      ["신고배 제수용","박스"],["신고배/2전","박스"],["신고배/3후","박스"],
+      ["대추방울/빨","박스"],["대추방울/노","박스"],["대추방울/칼라","박스"],["대추방울/흑","박스"],
       ["스테비아토마토","박스"],["완숙토마토/5kg","박스"],["대저토마토","박스"],["송이토마토","박스"],
       ["찰토마토/10kg","박스"],["흑토마토/2kg","박스"],
       ["참외/2후","박스"],["참외/3전","박스"],["참외/4전","박스"],["참외 5kg","박스"],
       ["수박/7Kg","통"],["수박/8Kg","통"],["수박/9Kg","통"],["복수박 3수","박스"],
-      ["머스크메론/3수","박스"],["머스크메론/4수","박스"],["백설메론","박스"],
-      ["피밤","kg"],["생율","봉지"],["건대추","박스"],["봉지대추","봉지"],["곶감/나룻배","박스"]
+      ["머스크메론/3수","박스"],["머스크메론/4수","박스"],["백설메론","박스"],["피밤","kg"]
     ],
     b2: [
+      ["생율","봉지"],["건대추","박스"],["봉지대추","봉지"],["곶감/나룻배","박스"],
       ["거봉포도 2Kg","박스"],["거봉포도 4Kg","박스"],["캠벨포도/상","박스"],["캠벨포도/특","박스"],
-      ["샤인머스켓 2kg/3수","박스","hi-amber"],["샤인머스켓 2kg/4수","박스"],["샤인머스켓 4kg","박스"],["머루포도","박스"],
+      ["샤인머스켓 2kg/3수","박스"],["샤인머스켓 2kg/4수","박스"],["샤인머스켓 4kg","박스"],["머루포도","박스"],
       ["하우스팩귤","박스"],["하우스귤 3kg","박스"],["하우스귤 5kg","박스"],
       ["자두/상","박스"],["자두/특","박스"],["자두/왕왕","박스"],
       ["연시감 2후","박스"],["연시감 2전","박스"],["연시감 3후","박스"],
-      ["단감 L","박스","hi-amber"],["단감 2L","박스"],
+      ["단감 L","박스"],["단감 2L","박스"],
       ["무화과","박스"],["사과대추","박스"],
-      ["팩복숭아/5입","박스"],["팩복숭아/6입","박스"],["팩복숭아/7입","박스"],
-      ["황도복숭아/18내","박스"],["황도복숭아/16내","박스"],["황도복숭아/13내","박스"],["황도복숭아/10내","박스"],
-      ["말랑이복숭아/18내","박스"],["말랑이복숭아/16내","박스"],["말랑이복숭아/13내","박스"],["말랑이복숭아/10내","박스"],
-      ["단단복숭아/16내","박스"]
+      ["제주감귤 2S","박스"],["제주감귤 S","박스"],["제주감귤 M","박스"],["제주감귤 L","박스"]
     ],
     b3: [
-      ["단단복숭아/13내","박스"],["단단복숭아/10내","박스"],
-      ["제주감귤 2S","박스"],["제주감귤 S","박스"],["제주감귤 M","박스","hi-amber"],
-      ["제주감귤 L","박스","hi-amber"],["제주감귤 2L","박스"],
-      ["돌바나나 6수","박스","hi-amber"],["돌바나나 10수","박스"],
+      ["제주감귤 2L","박스"],
+      ["팩딸기","박스"],["스치딸기","박스"],["감말랭이","박스"],
+      ["돌바나나 6수","박스"],["돌바나나 10수","박스"],
       ["골드파인애플/6수","박스"],["골드파인애플/7수","박스"],
       ["체리","박스"],["용과","박스"],["아보카도","박스"],
       ["골드망고/14수","박스"],["골드망고/16수","박스"],["애플망고","박스"],["석류","박스"],
       ["레몬","박스"],["수입블루베리/소","박스"],["수입블루베리/대","박스"],
-      ["오렌지/56과","박스"],["오렌지/72과","박스","hi-amber"],["오렌지/88과","박스"],
+      ["오렌지/56과","박스"],["오렌지/72과","박스"],["오렌지/88과","박스"],
       ["크림슨포도","박스"],["청포도","박스"],["수입거봉포도","박스"],["블랙사파이어포도","박스"],
-      ["그린키위/변들","박스"],["골드키위/변들","박스","hi-amber"],["그린키위/85과","박스"],["골드키위/44과","박스"]
+      ["그린키위/변들","박스"],["골드키위/변들","박스"],["그린키위/85과","박스"],["골드키위/44과","박스"]
     ]
   },
   4: {
     b1: [
-      ["도토리","판","hi-amber"],["청포","판"],["도토리 2kg","Box"],["청포 2kg","Box"],
+      ["도토리","판"],["청포","판"],["도토리 2kg","Box"],["청포 2kg","Box"],
       ["도토리 400g","EA"],["청포 400g","EA"],
-      ["곱슬이 3.5kg","Box","hi-amber"],["일자 3.5kg","Box","hi-amber"],["숙주 3.5kg","Box","hi-amber"],
+      ["곱슬이 3.5kg","Box"],["일자 3.5kg","Box"],["숙주 3.5kg","Box"],
       ["국산봉지 300g","EA"],["수입봉지 300g","EA"],["수입봉지 600g","EA"],
       ["숙주봉지 400g","EA"],["스프콩나물 340g","EA"],["찜용콩나물 350g","EA"]
     ],
     b2: [
-      ["순두부 400g","EA","hi-amber"],["연두부 300g","EA"],["황실두부 840g","EA"],
+      ["순두부 400g","EA"],["연두부 300g","EA"],["황실두부 840g","EA"],
       ["전성두부 450g","EA"],["수제두부 450g","EA"],
-      ["국산콩두부 550g","EA","hi-amber"],["국산콩두부 300g","EA"],["팩두부 3kg","Box"],
-      ["심층수 팩두부 340g","EA"],["심층수 팩두부 550g","EA","hi-amber"],["심층수 팩두부 850g","EA"],
+      ["국산콩두부 550g","EA"],["국산콩두부 300g","EA"],["팩두부 3kg","Box"],
+      ["심층수 팩두부 340g","EA"],["심층수 팩두부 550g","EA"],["심층수 팩두부 850g","EA"],
       ["심층수 팩두부 1kg","EA"],["심층수 팩두부 3kg","Box"],
       ["심층수 손두부 550g","EA"],["심층수 깨두부 550g","EA"]
     ],
@@ -631,7 +625,7 @@ const defaultSheetNameForDate = d => `${d || todayStr()}_고척드림홈마트`;
 function freshState() {
   const items = {};
   [1,2,3,4].forEach(c => items[c] = DEFAULT_ITEMS[c].map(([name, unit]) =>
-    ({id: uid(c), name, unit, stock: 0, order: 0, isCustom: false, isHidden: false})));
+    ({id: uid(c), name, unit, stock: 0, order: 0, returnQty: 0, isCustom: false, isHidden: false})));
   return {date: todayStr(), sheetName: defaultSheetNameForDate(todayStr()), items, history: {}};
 }
 function loadState() {
@@ -640,6 +634,16 @@ function loadState() {
     if (s && s.items && [1,2,3,4].every(c => Array.isArray(s.items[c]))) {
       const hasAnyItem = [1,2,3,4].some(c => s.items[c].length > 0);
       if (!hasAnyItem) return freshState();
+      /* 기존 저장 데이터에 옛 청과(복숭아)가 남아있으면 새 청과 목록으로 마이그레이션 */
+      const hasOldPeach = s.items[3].some(x => x && !x.isCustom && String(x.name || "").includes("복숭아"));
+      if (hasOldPeach) {
+        const customFruits = s.items[3].filter(x => x && x.isCustom);
+        s.items[3] = DEFAULT_ITEMS[3].map(([name, unit]) =>
+          ({id: uid(3), name, unit, stock: 0, order: 0, returnQty: 0, isCustom: false, isHidden: false})
+        ).concat(customFruits);
+      }
+      /* 두부 항목에 returnQty 필드 보정 */
+      [1,2,3,4].forEach(c => s.items[c].forEach(x => { if (typeof x.returnQty !== "number") x.returnQty = num(x.returnQty); }));
       s.history = s.history || {};
       return s;
     }
@@ -651,15 +655,17 @@ function persistState() {
   catch (e) { setStatus("⚠ 브라우저 저장 실패"); }
 }
 let state = loadState(), editingTarget = null, sheetTabsCache = [], activeMenu = 1, activePaperCat = "1";
+persistState();
 const setStatus = m => $("statusText").textContent = m;
-const shouldPrintItem = x => !x.isHidden && (num(x.stock) > 0 || num(x.order) > 0 || !!x.isCustom);
+const shouldPrintItem = x => !x.isHidden && (num(x.stock) > 0 || num(x.order) > 0 || num(x.returnQty) > 0 || !!x.isCustom);
 const getItem = (col, id) => state.items[col].find(x => x.id === id);
 
 function qtyCell(col, id, f, v, on) {
   const a = `data-col="${col}" data-id="${id}" data-f="${f}"`;
+  const activeCls = on ? (f === "stock" ? "stock-active" : (f === "order" ? "order-active" : "return-active")) : "";
   return `<td><div class="qty-box">
     <button class="qty-btn" data-act="step" ${a} data-d="-1">−</button>
-    <input class="qty-input ${on ? (f === "stock" ? "stock-active" : "order-active") : ""}" type="number" inputmode="numeric" min="0" value="${num(v)}" data-act="set" ${a}>
+    <input class="qty-input ${activeCls}" type="number" inputmode="numeric" min="0" value="${num(v)}" data-act="set" ${a}>
     <button class="qty-btn" data-act="step" ${a} data-d="1">+</button></div></td>`;
 }
 
@@ -674,8 +680,10 @@ function renderBoard() {
   [1,2,3,4].forEach(col => {
     const list = state.items[col], vis = list.filter(x => !x.isHidden);
     total += vis.length;
+    const isDubu = col === 4;
     const ord = vis.reduce((s, x) => s + num(x.order), 0);
-    const ordCnt = vis.filter(x => num(x.order) > 0).length;
+    const ret = isDubu ? vis.reduce((s, x) => s + num(x.returnQty), 0) : 0;
+    const ordCnt = vis.filter(x => num(x.order) > 0 || (isDubu && num(x.returnQty) > 0)).length;
     const isSelected = activeMenu === col;
 
     navHtml += `<button type="button" class="menu-link ${isSelected ? "active" : ""}" data-menu="${col}">${COL_NAMES[col]}${ordCnt ? `<span class="menu-count">${ordCnt}</span>` : ""}</button>`;
@@ -683,17 +691,36 @@ function renderBoard() {
     let rows = "", divider = false;
     list.forEach(x => {
       if (x.isHidden) return;
-      if (x.isCustom && !divider) { divider = true; rows += `<tr class="custom-divider-row"><td colspan="4">▼ 추가 품목 ▼</td></tr>`; }
-      const hs = num(x.stock) > 0, ho = num(x.order) > 0;
-      const cls = [hs && "has-stock", ho && "has-order", !shouldPrintItem(x) && "print-exclude",
-        ((q && !x.name.toLowerCase().includes(q)) || (only && !hs && !ho)) && "filtered"].filter(Boolean).join(" ");
-      rows += `<tr class="${cls}"><td class="name">${esc(x.name)}</td><td class="unit-cell">${esc(x.unit)}</td>${qtyCell(col, x.id, "stock", x.stock, hs)}${qtyCell(col, x.id, "order", x.order, ho)}</tr>`;
+      if (x.isCustom && !divider) {
+        divider = true;
+        rows += `<tr class="custom-divider-row"><td colspan="${isDubu ? 5 : 4}">▼ 추가 품목 ▼</td></tr>`;
+      }
+      const hs = num(x.stock) > 0, ho = num(x.order) > 0, hr = isDubu && num(x.returnQty) > 0;
+      const cls = [
+        hs && "has-stock",
+        ho && "has-order",
+        hr && "has-return",
+        !shouldPrintItem(x) && "print-exclude",
+        ((q && !x.name.toLowerCase().includes(q)) || (only && !hs && !ho && !hr)) && "filtered"
+      ].filter(Boolean).join(" ");
+
+      rows += `<tr class="${cls}">
+        <td class="name">${esc(x.name)}</td>
+        <td class="unit-cell">${esc(x.unit)}</td>
+        ${qtyCell(col, x.id, "stock", x.stock, hs)}
+        ${qtyCell(col, x.id, "order", x.order, ho)}
+        ${isDubu ? qtyCell(col, x.id, "returnQty", x.returnQty, hr) : ""}
+      </tr>`;
     });
 
     const card = document.createElement("div");
     card.className = "col-card" + (list.some(shouldPrintItem) ? "" : " print-empty-col") + (isSelected ? "" : " menu-hidden");
-    card.innerHTML = `<div class="col-title"><span>${COL_NAMES[col]}</span><span>발주 합계: ${ord}</span></div>
-      <table><thead><tr><th>품명</th><th>단위</th><th>재고</th><th>발주</th></tr></thead><tbody>${rows}</tbody></table>`;
+    const rightSummary = isDubu ? `발주: ${ord} / 반품: ${ret}` : `발주 합계: ${ord}`;
+    const headCols = isDubu
+      ? `<tr><th>품명</th><th>단위</th><th>재고</th><th>발주</th><th>반품</th></tr>`
+      : `<tr><th>품명</th><th>단위</th><th>재고</th><th>발주</th></tr>`;
+    card.innerHTML = `<div class="col-title"><span>${COL_NAMES[col]}</span><span>${rightSummary}</span></div>
+      <table><thead>${headCols}</thead><tbody>${rows}</tbody></table>`;
     board.appendChild(card);
   });
 
@@ -723,7 +750,15 @@ $("searchBox").addEventListener("input", renderBoard);
 $("onlySel").addEventListener("change", renderBoard);
 
 /* ====== 종이 발주표 4종(야채1, 야채2, 청과, 두부) 렌더링 & PNG/PDF 출력 ====== */
-function renderPaperBlockCells(slot, qtyMap, isFirstBlock, isLastBlock) {
+function getBlockStatusClass(s, o, r) {
+  if (s > 0 && o > 0) return "st-both";    // 재고 + 발주 함께 = 파란색
+  if (o > 0) return "st-order";            // 발주만 = 초록색
+  if (s > 0) return "st-stock";            // 재고만 = 노란색
+  if (r > 0) return "st-return";           // 반품만 = 연분홍색
+  return "";
+}
+
+function renderPaperBlockCells(slot, qtyMap, isFirstBlock, isLastBlock, isDubu) {
   const [name, unit, hi] = slot;
   const startCls = isFirstBlock ? "" : " b-start";
   const endCls = isLastBlock ? "" : " b-end";
@@ -733,25 +768,32 @@ function renderPaperBlockCells(slot, qtyMap, isFirstBlock, isLastBlock) {
       <td class="pcell-name pempty-slot${startCls}"></td>
       <td class="pcell-unit pempty-slot">${esc(unit || "")}</td>
       <td class="pcell-stock pempty-slot"></td>
-      <td class="pcell-order pempty-slot${endCls}"></td>
+      <td class="pcell-order pempty-slot${isDubu ? "" : endCls}"></td>
+      ${isDubu ? `<td class="pcell-return pempty-slot${endCls}"></td>` : ""}
     `;
   }
 
   const matched = qtyMap.get(norm(name));
   const s = matched ? num(matched.stock) : 0;
   const o = matched ? num(matched.order) : 0;
+  const r = (isDubu && matched) ? num(matched.returnQty) : 0;
   const u = (matched && matched.unit) ? matched.unit : unit;
 
+  const stCls = getBlockStatusClass(s, o, r);
+  const nameBg = stCls ? stCls : (hi || "");
+
   return `
-    <td class="pcell-name ${hi || ""}${startCls}" title="${esc(name)}">${esc(name)}</td>
-    <td class="pcell-unit">${esc(u)}</td>
-    <td class="pcell-stock ${s > 0 ? "has-val" : ""}">${s > 0 ? s : ""}</td>
-    <td class="pcell-order ${o > 0 ? "has-val" : ""}${endCls}">${o > 0 ? o : ""}</td>
+    <td class="pcell-name ${nameBg}${startCls}" title="${esc(name)}">${esc(name)}</td>
+    <td class="pcell-unit ${stCls}">${esc(u)}</td>
+    <td class="pcell-stock ${stCls}">${s > 0 ? s : ""}</td>
+    <td class="pcell-order ${stCls}${isDubu ? "" : endCls}">${o > 0 ? o : ""}</td>
+    ${isDubu ? `<td class="pcell-return ${stCls} ${r > 0 ? "has-val" : ""}${endCls}">${r > 0 ? r : ""}</td>` : ""}
   `;
 }
 
 function buildPaperSheetHtml(catId) {
   const layout = PAPER_BLOCKS[catId];
+  const isDubu = catId === 4;
   const list = state.items[catId] || [];
   const dateStr = state.date || todayStr();
 
@@ -762,7 +804,8 @@ function buildPaperSheetHtml(catId) {
 
   const fixedSet = new Set([...layout.b1, ...layout.b2, ...layout.b3].map(r => norm(r[0])).filter(Boolean));
   const extraItems = list.filter(x =>
-    x && !x.isHidden && x.name && !fixedSet.has(norm(x.name)) && (num(x.stock) > 0 || num(x.order) > 0 || x.isCustom)
+    x && !x.isHidden && x.name && !fixedSet.has(norm(x.name)) &&
+    (num(x.stock) > 0 || num(x.order) > 0 || (isDubu && num(x.returnQty) > 0) || x.isCustom)
   );
 
   const rowCount = Math.max(layout.b1.length, layout.b2.length, layout.b3.length);
@@ -772,9 +815,9 @@ function buildPaperSheetHtml(catId) {
     const b2 = layout.b2[i] || ["", ""];
     const b3 = layout.b3[i] || ["", ""];
     rowsHtml.push(`<tr>
-      ${renderPaperBlockCells(b1, qtyMap, true, false)}
-      ${renderPaperBlockCells(b2, qtyMap, false, false)}
-      ${renderPaperBlockCells(b3, qtyMap, false, true)}
+      ${renderPaperBlockCells(b1, qtyMap, true, false, isDubu)}
+      ${renderPaperBlockCells(b2, qtyMap, false, false, isDubu)}
+      ${renderPaperBlockCells(b3, qtyMap, false, true, isDubu)}
     </tr>`);
   }
 
@@ -783,9 +826,34 @@ function buildPaperSheetHtml(catId) {
         const parts = [];
         if (num(x.stock) > 0) parts.push(`재고 ${num(x.stock)}`);
         if (num(x.order) > 0) parts.push(`발주 ${num(x.order)}${x.unit || ""}`);
+        if (isDubu && num(x.returnQty) > 0) parts.push(`반품 ${num(x.returnQty)}${x.unit || ""}`);
         return `${x.name}${parts.length ? ` (${parts.join(" / ")})` : ""}`;
       }).join("   |   ")
     : "";
+
+  const colGroupHtml = isDubu
+    ? `<colgroup>
+        <col class="pc-dubu-name"><col class="pc-dubu-unit"><col class="pc-dubu-qty"><col class="pc-dubu-qty"><col class="pc-dubu-qty">
+        <col class="pc-dubu-name"><col class="pc-dubu-unit"><col class="pc-dubu-qty"><col class="pc-dubu-qty"><col class="pc-dubu-qty">
+        <col class="pc-dubu-name"><col class="pc-dubu-unit"><col class="pc-dubu-qty"><col class="pc-dubu-qty"><col class="pc-dubu-qty">
+      </colgroup>`
+    : `<colgroup>
+        <col class="pc-name"><col class="pc-unit"><col class="pc-stock"><col class="pc-order">
+        <col class="pc-name"><col class="pc-unit"><col class="pc-stock"><col class="pc-order">
+        <col class="pc-name"><col class="pc-unit"><col class="pc-stock"><col class="pc-order">
+      </colgroup>`;
+
+  const theadHtml = isDubu
+    ? `<tr>
+        <th>품명</th><th>단위</th><th>재고</th><th>발주</th><th class="b-end">반품</th>
+        <th class="b-start">품명</th><th>단위</th><th>재고</th><th>발주</th><th class="b-end">반품</th>
+        <th class="b-start">품명</th><th>단위</th><th>재고</th><th>발주</th><th>반품</th>
+      </tr>`
+    : `<tr>
+        <th>품명</th><th>단위</th><th>재고</th><th class="b-end">발주</th>
+        <th class="b-start">품명</th><th>단위</th><th>재고</th><th class="b-end">발주</th>
+        <th class="b-start">품명</th><th>단위</th><th>재고</th><th>발주</th>
+      </tr>`;
 
   const isVisible = activePaperCat === "all" || activePaperCat === String(catId);
   return `
@@ -795,18 +863,8 @@ function buildPaperSheetHtml(catId) {
         <div class="paper-date">일자: ${esc(dateStr)}</div>
       </div>
       <table class="paper-grid">
-        <colgroup>
-          <col class="pc-name"><col class="pc-unit"><col class="pc-stock"><col class="pc-order">
-          <col class="pc-name"><col class="pc-unit"><col class="pc-stock"><col class="pc-order">
-          <col class="pc-name"><col class="pc-unit"><col class="pc-stock"><col class="pc-order">
-        </colgroup>
-        <thead>
-          <tr>
-            <th>품명</th><th>단위</th><th>재고</th><th class="b-end">발주</th>
-            <th class="b-start">품명</th><th>단위</th><th>재고</th><th class="b-end">발주</th>
-            <th class="b-start">품명</th><th>단위</th><th>재고</th><th>발주</th>
-          </tr>
-        </thead>
+        ${colGroupHtml}
+        <thead>${theadHtml}</thead>
         <tbody>${rowsHtml.join("")}</tbody>
       </table>
       <div class="paper-memo">
@@ -880,7 +938,7 @@ function refreshAll() { persistState(); renderBoard(); renderDeleteList(); }
 function addItem() {
   const col = Number($("addCol").value), name = $("addName").value.trim(), unit = $("addUnit").value.trim() || "박스";
   if (!name) return alert("품목명을 입력하세요.");
-  state.items[col].push({id: uid(col), name, unit, stock: 0, order: 0, isCustom: true, isHidden: false});
+  state.items[col].push({id: uid(col), name, unit, stock: 0, order: 0, returnQty: 0, isCustom: true, isHidden: false});
   $("addName").value = ""; refreshAll();
   setStatus(`${COL_NAMES[col]}에 '${name}' 추가됨`);
 }
@@ -930,15 +988,24 @@ function renderDeleteList() {
 }
 
 /* ---------- 요약 / 선택 공유 ---------- */
-const pickedOf = col => state.items[col].filter(x => !x.isHidden && (num(x.stock) > 0 || num(x.order) > 0));
+const pickedOf = col => state.items[col].filter(x =>
+  !x.isHidden && (num(x.stock) > 0 || num(x.order) > 0 || (col === 4 && num(x.returnQty) > 0))
+);
 function openSummaryModal() {
   let n = 0;
   const parts = [1,2,3,4].map(col => {
     const p = pickedOf(col); if (!p.length) return ""; n += p.length;
-    return `<div class="summary-col-box"><div style="font-weight:700;margin-bottom:6px">${COL_NAMES[col]} (${p.length}건)</div>${p.map(x =>
-      `<div class="summary-row ${num(x.order) > 0 ? "order" : "stock"}"><span>${esc(x.name)} (${esc(x.unit)})</span><span>재고 ${num(x.stock)} / 발주 ${num(x.order)}</span></div>`).join("")}</div>`;
+    const isDubu = col === 4;
+    return `<div class="summary-col-box"><div style="font-weight:700;margin-bottom:6px">${COL_NAMES[col]} (${p.length}건)</div>${p.map(x => {
+      const s = num(x.stock), o = num(x.order), r = isDubu ? num(x.returnQty) : 0;
+      const rowCls = (s > 0 && o > 0) ? "both" : (o > 0 ? "order" : (s > 0 ? "stock" : "ret"));
+      const qtyTxt = isDubu ? `재고 ${s} / 발주 ${o} / 반품 ${r}` : `재고 ${s} / 발주 ${o}`;
+      return `<div class="summary-row ${rowCls}"><span>${esc(x.name)} (${esc(x.unit)})</span><span>${qtyTxt}</span></div>`;
+    }).join("")}</div>`;
   }).join("");
-  $("summaryContent").innerHTML = n ? `<div style="margin-bottom:8px;font-size:12px;color:#4b5563">총 ${n}개 (초록=발주 / 노랑=재고)</div>${parts}` : `<div class="empty">입력된 품목이 없습니다.</div>`;
+  $("summaryContent").innerHTML = n
+    ? `<div style="margin-bottom:8px;font-size:12px;color:#4b5563">총 ${n}개 (파랑=재고+발주 / 초록=발주 / 노랑=재고 / 분홍=반품)</div>${parts}`
+    : `<div class="empty">입력된 품목이 없습니다.</div>`;
   $("summaryModal").style.display = "flex";
 }
 
@@ -973,10 +1040,16 @@ function executeSelectedShare() {
     if (!p.length) return;
     totalCount += p.length;
     lines.push(`\n<${COL_NAMES[col]}>`);
-    p.forEach(x => lines.push(`- ${x.name}(${x.unit}): 재고 ${num(x.stock)} / 발주 ${num(x.order)}`));
+    p.forEach(x => {
+      if (col === 4) {
+        lines.push(`- ${x.name}(${x.unit}): 재고 ${num(x.stock)} / 발주 ${num(x.order)} / 반품 ${num(x.returnQty)}`);
+      } else {
+        lines.push(`- ${x.name}(${x.unit}): 재고 ${num(x.stock)} / 발주 ${num(x.order)}`);
+      }
+    });
   });
 
-  if (!totalCount) return alert("선택한 구분에 입력된 재고·발주 품목이 없습니다.");
+  if (!totalCount) return alert("선택한 구분에 입력된 재고·발주·반품 품목이 없습니다.");
 
   closeModal("shareModal");
   const text = lines.join("\n");
@@ -985,8 +1058,8 @@ function executeSelectedShare() {
 }
 
 function clearCurrentQuantities() {
-  if (!confirm("재고·발주 수량을 모두 0으로 초기화할까요?")) return;
-  [1,2,3,4].forEach(c => state.items[c].forEach(x => { x.stock = 0; x.order = 0; }));
+  if (!confirm("재고·발주·반품 수량을 모두 0으로 초기화할까요?")) return;
+  [1,2,3,4].forEach(c => state.items[c].forEach(x => { x.stock = 0; x.order = 0; x.returnQty = 0; }));
   persistState(); renderBoard();
 }
 
