@@ -106,12 +106,17 @@ tr.filtered{display:none}
 .item-edit-trigger{cursor:pointer;flex:1;line-height:1.4}
 .hidden-badge{margin-left:6px;padding:1px 6px;border-radius:4px;background:#fef3c7;color:#92400e;font-size:11px;font-weight:700}
 .manage-actions{display:inline-flex;gap:4px;flex-shrink:0}
+.summary-tabs{display:flex;gap:6px;margin-bottom:10px}
+.summary-tab{background:#e5e7eb;color:#111827;padding:7px 12px;border-radius:6px;font-size:12px;font-weight:700}
+.summary-tab.active{background:#2563eb;color:#fff}
 .summary-col-box{border:1px solid #cbd5e1;border-radius:8px;padding:10px;margin-bottom:10px;background:#f8fafc}
 .summary-row{padding:6px 8px;border-radius:4px;margin:4px 0;font-size:13px;display:flex;justify-content:space-between;gap:8px}
 .summary-row.both{background:#dbeafe;font-weight:700}
 .summary-row.order{background:#dcfce7;font-weight:700}
 .summary-row.stock{background:#fef9c3;font-weight:600}
 .summary-row.ret{background:#fce7f3;font-weight:600}
+.summary-row.unorder{background:#fff;border:1px solid #e2e8f0}
+.summary-row.unorder.has-stock-hint{background:#fef9c3;border-color:#eab308;font-weight:600}
 
 /* 공유 선택 체크박스 리스트 */
 .share-chk-list{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
@@ -140,9 +145,24 @@ tr.filtered{display:none}
 }
 .print-tab.active{background:#fde047;color:#111827;border-color:#eab308}
 .print-actions{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.zoom-group{
+  display:inline-flex;align-items:center;gap:4px;
+  background:#1f2937;border:1px solid #374151;border-radius:6px;padding:2px 6px;
+}
+.zoom-btn{
+  background:#374151;color:#fff;padding:4px 8px;font-size:13px;line-height:1;border-radius:4px;
+}
+.zoom-select{
+  background:#111827;color:#fff;border:1px solid #4b5563;
+  padding:4px 6px;font-size:12px;font-weight:700;border-radius:4px;
+}
 .print-scroll-area{
-  flex:1;overflow:auto;padding:16px 10px 40px;
+  flex:1;overflow:auto;padding:16px 12px 44px;
   display:flex;flex-direction:column;align-items:center;gap:20px;
+}
+.paper-zoom-frame{
+  display:flex;justify-content:center;align-items:flex-start;
+  flex-shrink:0;
 }
 
 .paper-sheet{
@@ -151,8 +171,9 @@ tr.filtered{display:none}
   box-shadow:0 6px 24px rgba(0,0,0,0.35);
   display:flex;flex-direction:column;
   flex-shrink:0;
+  transform-origin:top center;
 }
-.paper-sheet.sheet-hidden{display:none}
+.paper-zoom-frame.sheet-hidden{display:none}
 .paper-top{
   display:flex;justify-content:space-between;align-items:flex-end;
   margin-bottom:4px;padding:0 2px;
@@ -243,12 +264,15 @@ td.pcell-return.has-val{color:#be185d}
  .print-scroll-area{
    display:block!important;overflow:visible!important;padding:0!important;
  }
+ .paper-zoom-frame{
+   display:block!important;width:auto!important;height:auto!important;
+ }
+ .paper-zoom-frame.sheet-hidden{display:none!important}
  .paper-sheet{
    width:100%!important;min-height:auto!important;margin:0!important;padding:0!important;
-   box-shadow:none!important;break-inside:avoid;page-break-inside:avoid;
+   box-shadow:none!important;transform:none!important;break-inside:avoid;page-break-inside:avoid;
  }
- .paper-sheet.sheet-hidden{display:none!important}
- .paper-sheet:not(.sheet-hidden) ~ .paper-sheet:not(.sheet-hidden){
+ .paper-zoom-frame:not(.sheet-hidden) ~ .paper-zoom-frame:not(.sheet-hidden){
    break-before:page;page-break-before:always;
  }
  table.paper-grid th,
@@ -311,6 +335,18 @@ td.pcell-return.has-val{color:#be185d}
    <button type="button" class="print-tab" data-pcat="all" onclick="selectPaperTab('all')">전체 4장</button>
   </div>
   <div class="print-actions">
+   <div class="zoom-group" title="미리보기 확대/축소">
+    <button type="button" class="zoom-btn" onclick="stepPaperZoom(-0.15)">−</button>
+    <select id="paperZoomSelect" class="zoom-select" onchange="changePaperZoom(this.value)">
+     <option value="fit" selected>맞춤</option>
+     <option value="0.5">50%</option>
+     <option value="0.75">75%</option>
+     <option value="1">100%</option>
+     <option value="1.25">125%</option>
+     <option value="1.5">150%</option>
+    </select>
+    <button type="button" class="zoom-btn" onclick="stepPaperZoom(0.15)">+</button>
+   </div>
    <button type="button" class="success" onclick="downloadActivePaperPng()">🖼️ PNG 이미지 저장</button>
    <button type="button" class="primary" onclick="triggerPaperPdfPrint()">📄 PDF / 인쇄</button>
    <button type="button" onclick="closePaperPrintModal()">닫기</button>
@@ -377,7 +413,12 @@ td.pcell-return.has-val{color:#be185d}
 </div></div>
 
 <div class="modal-backdrop" id="summaryModal"><div class="modal">
- <h3>재고 / 발주 / 반품 요약</h3><div id="summaryContent"></div>
+ <h3>재고 / 발주 / 반품 요약</h3>
+ <div class="summary-tabs">
+  <button type="button" class="summary-tab active" id="sumTabPicked" onclick="setSummaryTab('picked')">입력 목록 (재고·발주·반품)</button>
+  <button type="button" class="summary-tab" id="sumTabUnordered" onclick="setSummaryTab('unordered')">미발주 목록 (발주 0)</button>
+ </div>
+ <div id="summaryContent"></div>
  <div style="margin-top:12px;text-align:right"><button onclick="closeModal('summaryModal')">닫기</button></div>
 </div></div>
 
@@ -554,7 +595,7 @@ function persistState() {
   try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
   catch (e) { setStatus("⚠ 브라우저 저장 실패"); }
 }
-let state = loadState(), editingTarget = null, memoTargetCol = null, sheetTabsCache = [], activeMenu = 1, activePaperCat = "1";
+let state = loadState(), editingTarget = null, memoTargetCol = null, sheetTabsCache = [], activeMenu = 1, activePaperCat = "1", activeSummaryTab = "picked", paperZoomMode = "fit";
 persistState();
 const setStatus = m => $("statusText").textContent = m;
 const shouldPrintItem = x => !x.isHidden && (num(x.stock) > 0 || num(x.order) > 0 || num(x.returnQty) > 0 || !!x.isCustom);
@@ -794,28 +835,88 @@ function buildPaperSheetHtml(catId) {
 
   const isVisible = activePaperCat === "all" || activePaperCat === String(catId);
   return `
-    <div class="paper-sheet ${isVisible ? "" : "sheet-hidden"}" id="paperSheet_${catId}" data-cat="${catId}">
-      <div class="paper-top">
-        <div class="paper-title">고척드림홈마트 발주표 — ${COL_NAMES[catId]}</div>
-        <div class="paper-date">일자: ${esc(dateStr)}</div>
-      </div>
-      <table class="paper-grid">
-        ${colGroupHtml}
-        <thead>${theadHtml}</thead>
-        <tbody>${rowsHtml.join("")}</tbody>
-      </table>
-      <div class="paper-memo">
-        <span class="paper-memo-label">추가 / 비고</span>
-        <span class="paper-memo-text">${esc(memoStr)}</span>
+    <div class="paper-zoom-frame ${isVisible ? "" : "sheet-hidden"}" id="paperFrame_${catId}" data-cat="${catId}">
+      <div class="paper-sheet" id="paperSheet_${catId}" data-cat="${catId}">
+        <div class="paper-top">
+          <div class="paper-title">고척드림홈마트 발주표 — ${COL_NAMES[catId]}</div>
+          <div class="paper-date">일자: ${esc(dateStr)}</div>
+        </div>
+        <table class="paper-grid">
+          ${colGroupHtml}
+          <thead>${theadHtml}</thead>
+          <tbody>${rowsHtml.join("")}</tbody>
+        </table>
+        <div class="paper-memo">
+          <span class="paper-memo-label">추가 / 비고</span>
+          <span class="paper-memo-text">${esc(memoStr)}</span>
+        </div>
       </div>
     </div>
   `;
 }
 
+function getComputedZoomScale() {
+  if (paperZoomMode !== "fit") return Number(paperZoomMode) || 1;
+  const area = $("paperScrollArea");
+  const availW = (area ? area.clientWidth : window.innerWidth) - 24;
+  const pxPerMm = 96 / 25.4;
+  const sheetBaseW = 210 * pxPerMm;
+  return Math.max(0.35, Math.min(1.5, availW / sheetBaseW));
+}
+
+function applyPaperZoom() {
+  const scale = getComputedZoomScale();
+  const pxPerMm = 96 / 25.4;
+  const baseW = 210 * pxPerMm;
+  const baseH = 297 * pxPerMm;
+
+  document.querySelectorAll(".paper-zoom-frame").forEach(frame => {
+    const sheet = frame.querySelector(".paper-sheet");
+    if (!sheet) return;
+    sheet.style.transform = `scale(${scale})`;
+    const actualH = Math.max(baseH, sheet.scrollHeight || baseH);
+    frame.style.width = `${Math.round(baseW * scale)}px`;
+    frame.style.height = `${Math.round(actualH * scale)}px`;
+  });
+}
+
+function changePaperZoom(val) {
+  paperZoomMode = val === "fit" ? "fit" : String(Number(val) || 1);
+  if ($("paperZoomSelect")) $("paperZoomSelect").value = paperZoomMode;
+  applyPaperZoom();
+}
+
+function stepPaperZoom(delta) {
+  const cur = getComputedZoomScale();
+  const next = Math.max(0.45, Math.min(1.75, Number((cur + delta).toFixed(2))));
+  paperZoomMode = String(next);
+  const sel = $("paperZoomSelect");
+  if (sel) {
+    const hasOpt = Array.from(sel.options).some(o => Number(o.value) === next);
+    if (!hasOpt) {
+      const opt = document.createElement("option");
+      opt.value = String(next);
+      opt.textContent = `${Math.round(next * 100)}%`;
+      sel.appendChild(opt);
+    }
+    sel.value = String(next);
+  }
+  applyPaperZoom();
+}
+
+window.addEventListener("resize", () => {
+  if ($("paperPrintModal").style.display === "flex" && paperZoomMode === "fit") {
+    applyPaperZoom();
+  }
+});
+
 function openPaperPrintModal() {
   activePaperCat = String(activeMenu || 1);
+  paperZoomMode = "fit";
+  if ($("paperZoomSelect")) $("paperZoomSelect").value = "fit";
   renderAllPaperSheets();
   $("paperPrintModal").style.display = "flex";
+  requestAnimationFrame(applyPaperZoom);
 }
 
 function closePaperPrintModal() {
@@ -827,10 +928,11 @@ function selectPaperTab(pcat) {
   document.querySelectorAll("#paperTabBar .print-tab").forEach(btn => {
     btn.classList.toggle("active", btn.dataset.pcat === activePaperCat);
   });
-  document.querySelectorAll(".paper-sheet").forEach(el => {
+  document.querySelectorAll(".paper-zoom-frame").forEach(el => {
     const show = activePaperCat === "all" || el.dataset.cat === activePaperCat;
     el.classList.toggle("sheet-hidden", !show);
   });
+  applyPaperZoom();
 }
 
 function renderAllPaperSheets() {
@@ -938,11 +1040,44 @@ function renderDeleteList() {
   $("deleteListBox").innerHTML = html || `<div class="empty">품목이 없습니다.</div>`;
 }
 
-/* ---------- 요약 / 선택 공유 ---------- */
+/* ---------- 요약 (입력 목록 / 미발주 목록) & 선택 공유 ---------- */
 const pickedOf = col => state.items[col].filter(x =>
   !x.isHidden && (num(x.stock) > 0 || num(x.order) > 0 || (col === 4 && num(x.returnQty) > 0))
 );
-function openSummaryModal() {
+const unorderedOf = col => state.items[col].filter(x =>
+  !x.isHidden && num(x.order) === 0
+);
+
+function setSummaryTab(tab) {
+  activeSummaryTab = tab === "unordered" ? "unordered" : "picked";
+  $("sumTabPicked").classList.toggle("active", activeSummaryTab === "picked");
+  $("sumTabUnordered").classList.toggle("active", activeSummaryTab === "unordered");
+  renderSummaryContent();
+}
+
+function renderSummaryContent() {
+  if (activeSummaryTab === "unordered") {
+    let n = 0;
+    const parts = [1,2,3,4].map(col => {
+      const list = unorderedOf(col);
+      if (!list.length) return "";
+      n += list.length;
+      const isDubu = col === 4;
+      return `<div class="summary-col-box"><div style="font-weight:700;margin-bottom:6px">${COL_NAMES[col]} 미발주 (${list.length}건)</div>${list.map(x => {
+        const s = num(x.stock), r = isDubu ? num(x.returnQty) : 0;
+        const hintCls = s > 0 ? "has-stock-hint" : "";
+        const infoParts = [`발주 0`];
+        if (s > 0) infoParts.push(`재고 ${s}`);
+        if (isDubu && r > 0) infoParts.push(`반품 ${r}`);
+        return `<div class="summary-row unorder ${hintCls}"><span>${esc(x.name)} (${esc(x.unit)})</span><span>${infoParts.join(" / ")}</span></div>`;
+      }).join("")}</div>`;
+    }).join("");
+    $("summaryContent").innerHTML = n
+      ? `<div style="margin-bottom:8px;font-size:12px;color:#4b5563">미발주 총 ${n}개 (노란색 배경 = 재고가 입력된 미발주 품목)</div>${parts}`
+      : `<div class="empty">미발주 품목이 없습니다.</div>`;
+    return;
+  }
+
   let n = 0;
   const parts = [1,2,3,4].map(col => {
     const p = pickedOf(col); if (!p.length) return ""; n += p.length;
@@ -957,6 +1092,10 @@ function openSummaryModal() {
   $("summaryContent").innerHTML = n
     ? `<div style="margin-bottom:8px;font-size:12px;color:#4b5563">총 ${n}개 (파랑=재고+발주 / 초록=발주 / 노랑=재고 / 분홍=반품)</div>${parts}`
     : `<div class="empty">입력된 품목이 없습니다.</div>`;
+}
+
+function openSummaryModal() {
+  setSummaryTab(activeSummaryTab);
   $("summaryModal").style.display = "flex";
 }
 
