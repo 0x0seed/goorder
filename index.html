@@ -325,7 +325,7 @@ td.pcell-return.has-val{color:#be185d}
 
 <div class="modal-backdrop" id="itemManagerModal"><div class="modal">
  <h3>품목 추가 / 삭제 / 숨김 / 순서</h3>
- <div class="modal-section"><h4>새 품목 추가 (해당 구분 맨 아래, 구분선 표시)</h4>
+ <div class="modal-section"><h4>새 품목 추가 (순서 이동으로 표 위치 지정 가능)</h4>
   <div style="display:flex;gap:8px;flex-wrap:wrap">
    <select id="addCol"><option value="1">야채1</option><option value="2">야채2</option><option value="3">청과</option><option value="4">두부</option></select>
    <input type="text" id="addName" placeholder="품목명" style="flex:1;min-width:130px" />
@@ -465,146 +465,12 @@ const DEFAULT_ITEMS = {
   ]
 };
 
-/* ====== 종이 발주표(가로 3블록) 고정 레이아웃 정의 (노란 배경 제거) ====== */
-const PAPER_BLOCKS = {
-  1: {
-    b1: [
-      ["꽃상추","박스"],["청상추","박스"],["포기상추","박스"],["쫑상추","박스"],
-      ["100속깻잎","박스"],["봉지추부깻잎","박스"],["바라깻잎","박스"],["순바라깻잎","박스"],["1kg참깻잎","박스"],
-      ["청경채","박스"],["치커리","봉지"],["쑥갓","박스"],["모듬쌈","봉지"],
-      ["알배기배추","박스"],["봄동","박스"],["섬초","박스"],
-      ["",""],
-      ["시금치","박스"],["근대","박스"],["아욱","박스"],["열무","단"],["얼갈이","박스"],
-      ["참나물","박스"],["돈나물","박스"],["쫑취나물","박스"],["참취나물","박스"],
-      ["돌미나리","박스"],["청도미나리","단"],
-      ["국산브로콜리","박스","hi-grey"],["중국브로콜리","박스","hi-grey"],["적채","박스"],
-      ["양상추/국산","박스"],["양상추/중국","kg"],["비트","kg"],
-      ["무순/소","팩"],["무순/대","팩"],["베이비/소","팩"],["베이비/대","팩"],["새싹/소","팩"],["새싹/대","팩"],
-      ["아스파라거스","kg"],["파세리","kg"]
-    ],
-    b2: [
-      ["감자 (10kg) 대","박스"],["감자 (10kg) 특","박스"],
-      ["햇감자 (20kg) 왕특","박스"],["저장감자 (20kg) 왕특","박스"],["저장감자(20kg) 대 2번","박스"],["조림감자","박스"],
-      ["흙당근/특","박스"],["흙당근/상","박스"],["세척당근/중국산","박스"],
-      ["밤고구마/진열용(상)","박스"],["밤고구마/소","박스"],["호박고구마/진열(상)","박스"],["호박고구마/소","박스"],["토울밤고구마/긴특","박스"],
-      ["양배추 42망","망"],["제주구좌향당근","박스"],
-      ["","망"],
-      ["양파/소","망"],["양파/대","망"],["장아찌양파/대","망"],["적양파/중","망"],["양파/12kg","망"],["양파/15kg","망"],
-      ["쑥","4kg","hi-grey"],["방풍나물","박스"],["달래","kg","hi-grey"],["속새 (씀바귀)","박스"],
-      ["냉이 4kg","박스"],["풋마늘/단","단"],["세발나물","박스"],["유채나물/4kg","봉지"],
-      ["당귀","박스"],["쌈케일","박스"],["쌈추","박스"],["비타민","박스"],["고수","단"],["적근대","박스"],
-      ["샐러리","단"],["샐러리","박스"],
-      ["콜라비 23~24수","박스"],["",""],["",""]
-    ],
-    b3: [
-      ["참송이버섯/팩","박스"],["백오이/50입 상","박스"],["백오이/50입 특","박스"],["백오이/100입","박스"],
-      ["인큐애호박","박스"],["일반애호박","박스"],["둥근호박","팩"],["가지","박스"],
-      ["단호박 10 11수","박스"],["미니단호박","박스"],["쥬키니호박/상 특","박스"],["청오이","박스"],["노각","박스"],
-      ["스치느타리/2kg","박스"],["맛느타리버섯","박스"],["봉지새송이","박스"],["새송이/500g 도시락","박스"],
-      ["병팽이버섯","박스"],["팽이버섯","박스"],["표고버섯/특","kg"],["표고버섯/하","콘티"],
-      ["양송이버섯","박스"],["총알새송이","봉지"],["박스새송이/2kg","박스"],["백만송이","박스"],["만가닥버섯","박스"],
-      ["꽈리고추/특","박스"],["꽈리고추/상","박스"],["청양고추/특","박스"],["청양고추/상","박스"],["청양고추/반홍","박스"],
-      ["","kg"],["홍고추","박스"],["미니파프리카","박스"],["봉지파프리카","박스"],
-      ["파프리카/빨강","박스"],["파프리카/노랑","박스"],["파프리카/주황","박스"],
-      ["팩아삭이고추","박스"],["아삭이고추/10kg","박스"],["롱그린고추/10kg","박스"],["녹광풋고추/10kg","박스"],
-      ["청피망","박스"],["홍피망","박스"]
-    ]
-  },
-  2: {
-    b1: [
-      ["물미역","박스"],["곰피","박스"],["파래","벌"],["톳나물","kg"],
-      ["대파","단"],["흙쪽파/소","단"],["흙쪽파/대","단"],["깐쪽파","단"],["실파","단"],
-      ["열무","단"],["얼갈이","단"],["부추","단"],["영양부추","단"],
-      ["근대","단"],["아욱","단"],["포항초","단"],["남해초","단"],["시금치","단"],
-      ["호박잎","단"],["깻단","단"],["고구마순","단"],["꼬들빼기","단"],
-      ["클래식샐러드","팩"],["양배추샐러드","팩"],
-      ["홍갓","단"],["청갓","단"],["돌산갓","단"],["순무","단"],["단미나리","단"],
-      ["수입마늘쫑(소)","박스"],["수입마늘쫑(대)","박스"]
-    ],
-    b2: [
-      ["장조림메추리알","박스"],["깐메추리알 (1kg)","박스"],
-      ["전사채","박스"],["해초샐러드","박스"],["중국산고추","박스"],
-      ["깐마늘(200g)","봉지"],["깐마늘(500g)","봉지"],["깐마늘(1kg) 소","봉지"],
-      ["깐마늘/1kg 중","봉지"],["깐마늘(1kg) 대","봉지"],["깐마늘(1.8kg)","봉지"],
-      ["다진마늘 (200g)","봉지"],["다진마늘/500g","봉지"],["다진마늘 1kg","봉지"],
-      ["다진생강(200g)","봉지"],["다진생강 500g","박스"],["다진생강 1kg","박스"],["흙생강/10kg","박스"],
-      ["수삼","박스"],["고사리/중국 1kg","박스"],["도라지/중국 1kg","봉지"],
-      ["무청시래기","박스"],["배추우거지","박스"],["중국산토란줄기","박스"],["중국산고비","박스"],
-      ["중국산고구마순","박스"],["중국산연근채/1kg","박스"],
-      ["곤약 (네모난거)500g","박스"],["파래곤약","박스"],["면곤약","박스"],["우무채","박스"]
-    ],
-    b3: [
-      ["국산고구마순","박스"],["국산무치고고사리","박스"],["국산무치고도라지","박스"],
-      ["국산토란대","박스"],["국산우영채","박스"],["국산연근채","박스"],["통연근","박스"],
-      ["국산통우엉 (4kg)","볶음"],["수입통우엉","박스"],["장마","박스"],
-      ["수입김치/대박","박스"],["청국장/180g","박스"],["청국장/400g","박스"],["청국장/1kg","박스"],
-      ["가시오가피","개"],["엄나무","개"],["옻나무","개"],
-      ["건표고 1kg","봉"],["표고슬라이스1kg","봉"],["삼계탕재료","박스"],["황기","박스"],
-      ["냉동다진마늘","박스"],["냉동다진생강","박스"],["목이버섯","팩"],
-      ["배추","망"],["박스햇무","박스"],["천수무","단"],["다발무","단"],
-      ["제주세척무","박스"],["알타리","단"],["",""]
-    ]
-  },
-  3: {
-    b1: [
-      ["부사사과/제수용","박스"],["콘티사과 5다이","박스"],["콘티 봉지사과","박스"],["아오리햇사과","박스"],
-      ["신고배 제수용","박스"],["신고배/2전","박스"],["신고배/3후","박스"],
-      ["대추방울/빨","박스"],["대추방울/노","박스"],["대추방울/칼라","박스"],["대추방울/흑","박스"],
-      ["스테비아토마토","박스"],["완숙토마토/5kg","박스"],["대저토마토","박스"],["송이토마토","박스"],
-      ["찰토마토/10kg","박스"],["흑토마토/2kg","박스"],
-      ["참외/2후","박스"],["참외/3전","박스"],["참외/4전","박스"],["참외 5kg","박스"],
-      ["수박/7Kg","통"],["수박/8Kg","통"],["수박/9Kg","통"],["복수박 3수","박스"],
-      ["머스크메론/3수","박스"],["머스크메론/4수","박스"],["백설메론","박스"],["피밤","kg"]
-    ],
-    b2: [
-      ["생율","봉지"],["건대추","박스"],["봉지대추","봉지"],["곶감/나룻배","박스"],
-      ["거봉포도 2Kg","박스"],["거봉포도 4Kg","박스"],["캠벨포도/상","박스"],["캠벨포도/특","박스"],
-      ["샤인머스켓 2kg/3수","박스"],["샤인머스켓 2kg/4수","박스"],["샤인머스켓 4kg","박스"],["머루포도","박스"],
-      ["하우스팩귤","박스"],["하우스귤 3kg","박스"],["하우스귤 5kg","박스"],
-      ["자두/상","박스"],["자두/특","박스"],["자두/왕왕","박스"],
-      ["연시감 2후","박스"],["연시감 2전","박스"],["연시감 3후","박스"],
-      ["단감 L","박스"],["단감 2L","박스"],
-      ["무화과","박스"],["사과대추","박스"],
-      ["제주감귤 2S","박스"],["제주감귤 S","박스"],["제주감귤 M","박스"],["제주감귤 L","박스"]
-    ],
-    b3: [
-      ["제주감귤 2L","박스"],
-      ["팩딸기","박스"],["스치딸기","박스"],["감말랭이","박스"],
-      ["돌바나나 6수","박스"],["돌바나나 10수","박스"],
-      ["골드파인애플/6수","박스"],["골드파인애플/7수","박스"],
-      ["체리","박스"],["용과","박스"],["아보카도","박스"],
-      ["골드망고/14수","박스"],["골드망고/16수","박스"],["애플망고","박스"],["석류","박스"],
-      ["레몬","박스"],["수입블루베리/소","박스"],["수입블루베리/대","박스"],
-      ["오렌지/56과","박스"],["오렌지/72과","박스"],["오렌지/88과","박스"],
-      ["크림슨포도","박스"],["청포도","박스"],["수입거봉포도","박스"],["블랙사파이어포도","박스"],
-      ["그린키위/변들","박스"],["골드키위/변들","박스"],["그린키위/85과","박스"],["골드키위/44과","박스"]
-    ]
-  },
-  4: {
-    b1: [
-      ["도토리","판"],["청포","판"],["도토리 2kg","Box"],["청포 2kg","Box"],
-      ["도토리 400g","EA"],["청포 400g","EA"],
-      ["곱슬이 3.5kg","Box"],["일자 3.5kg","Box"],["숙주 3.5kg","Box"],
-      ["국산봉지 300g","EA"],["수입봉지 300g","EA"],["수입봉지 600g","EA"],
-      ["숙주봉지 400g","EA"],["스프콩나물 340g","EA"],["찜용콩나물 350g","EA"]
-    ],
-    b2: [
-      ["순두부 400g","EA"],["연두부 300g","EA"],["황실두부 840g","EA"],
-      ["전성두부 450g","EA"],["수제두부 450g","EA"],
-      ["국산콩두부 550g","EA"],["국산콩두부 300g","EA"],["팩두부 3kg","Box"],
-      ["심층수 팩두부 340g","EA"],["심층수 팩두부 550g","EA"],["심층수 팩두부 850g","EA"],
-      ["심층수 팩두부 1kg","EA"],["심층수 팩두부 3kg","Box"],
-      ["심층수 손두부 550g","EA"],["심층수 깨두부 550g","EA"]
-    ],
-    b3: [
-      ["심층수 순두부 700g","EA"],
-      ["(국산)무청시래기 1kg","EA"],["국산고사리 400g","EA"],["국산도라지 400g","EA"],
-      ["국산토란 400g","EA"],["국산연근 400g","EA"],["국산고구마순 400g","EA"],
-      ["제주시래기 400g","EA"],["국산곤드레 400g","EA"],["국산우영채 700g","EA"],["우묵채 400g","EA"],
-      ["이쁜이청국장 180g","EA"],["이쁜이청국장 400g","EA"],
-      ["",""],["",""]
-    ]
-  }
+/* 종이 표 블록별 행 수(각 열의 최대 줄 수) 기준 */
+const PAPER_BLOCK_ROWS = {
+  1: { b1: 43, b2: 42, b3: 44 },
+  2: { b1: 31, b2: 31, b3: 31 },
+  3: { b1: 29, b2: 29, b3: 29 },
+  4: { b1: 15, b2: 15, b3: 15 }
 };
 
 const STORAGE_KEY = "gocheok_order_state_v17";
@@ -753,7 +619,7 @@ $("menuNav").addEventListener("click", e => {
 $("searchBox").addEventListener("input", renderBoard);
 $("onlySel").addEventListener("change", renderBoard);
 
-/* ====== 종이 발주표 4종(야채1, 야채2, 청과, 두부) 렌더링: 숨김 반영 + 품명 수정 반영 ====== */
+/* ====== 종이 발주표(가로 3블록) 동적 순차 채움: 숨김 제외 + 추가/순서 이동 반영 ====== */
 function getBlockStatusClass(s, o, r) {
   if (s > 0 && o > 0) return "st-both";
   if (o > 0) return "st-order";
@@ -762,34 +628,33 @@ function getBlockStatusClass(s, o, r) {
   return "";
 }
 
-/* origName 또는 name으로 저장된 항목 찾기 (숨김 여부 포함) */
-function findAnySavedItem(slotName, allByOrigMap, allByNameMap) {
-  const k = norm(slotName);
-  if (!k) return null;
-  if (allByOrigMap.has(k)) return allByOrigMap.get(k);
-  if (allByNameMap.has(k)) return allByNameMap.get(k);
-  return null;
+/* 숨김(isHidden)이 아닌 품목만 현재 앱 순서(state.items[catId])대로 블록 1·2·3에 순차 채움 */
+function buildDynamicPaperBlocks(catId) {
+  const counts = PAPER_BLOCK_ROWS[catId] || { b1: 30, b2: 30, b3: 30 };
+  const visibleItems = (state.items[catId] || []).filter(x => x && !x.isHidden);
+  let cursor = 0;
+
+  const takeSlice = len => {
+    const out = [];
+    for (let i = 0; i < len; i++) {
+      out.push(cursor < visibleItems.length ? visibleItems[cursor++] : null);
+    }
+    return out;
+  };
+
+  return {
+    b1: takeSlice(counts.b1),
+    b2: takeSlice(counts.b2),
+    b3: takeSlice(counts.b3),
+    overflowItems: visibleItems.slice(cursor)
+  };
 }
 
-function renderPaperBlockCells(slot, allByOrigMap, allByNameMap, isFirstBlock, isLastBlock, isDubu) {
-  const [rawName, unit, hi] = slot;
+function renderPaperBlockItemCells(item, isFirstBlock, isLastBlock, isDubu) {
   const startCls = isFirstBlock ? "" : " b-start";
   const endCls = isLastBlock ? "" : " b-end";
 
-  if (!rawName) {
-    return `
-      <td class="pcell-name pempty-slot${startCls}"></td>
-      <td class="pcell-unit pempty-slot">${esc(unit || "")}</td>
-      <td class="pcell-stock pempty-slot"></td>
-      <td class="pcell-order pempty-slot${isDubu ? "" : endCls}"></td>
-      ${isDubu ? `<td class="pcell-return pempty-slot${endCls}"></td>` : ""}
-    `;
-  }
-
-  const matched = findAnySavedItem(rawName, allByOrigMap, allByNameMap);
-
-  /* 품목 관리에서 '숨김' 처리한 항목은 종이 표 칸을 빈칸으로 비움 */
-  if (matched && matched.isHidden) {
+  if (!item) {
     return `
       <td class="pcell-name pempty-slot${startCls}"></td>
       <td class="pcell-unit pempty-slot"></td>
@@ -799,17 +664,15 @@ function renderPaperBlockCells(slot, allByOrigMap, allByNameMap, isFirstBlock, i
     `;
   }
 
-  const displayName = (matched && matched.name) ? matched.name : rawName;
-  const s = matched ? num(matched.stock) : 0;
-  const o = matched ? num(matched.order) : 0;
-  const r = (isDubu && matched) ? num(matched.returnQty) : 0;
-  const u = (matched && matched.unit) ? matched.unit : unit;
-
+  const displayName = item.name || "";
+  const u = item.unit || "";
+  const s = num(item.stock);
+  const o = num(item.order);
+  const r = isDubu ? num(item.returnQty) : 0;
   const stCls = getBlockStatusClass(s, o, r);
-  const nameBg = stCls ? stCls : (hi || "");
 
   return `
-    <td class="pcell-name ${nameBg}${startCls}" title="${esc(displayName)}">${esc(displayName)}</td>
+    <td class="pcell-name ${stCls}${startCls}" title="${esc(displayName)}">${esc(displayName)}</td>
     <td class="pcell-unit ${stCls}">${esc(u)}</td>
     <td class="pcell-stock ${stCls}">${s > 0 ? s : ""}</td>
     <td class="pcell-order ${stCls}${isDubu ? "" : endCls}">${o > 0 ? o : ""}</td>
@@ -818,49 +681,26 @@ function renderPaperBlockCells(slot, allByOrigMap, allByNameMap, isFirstBlock, i
 }
 
 function buildPaperSheetHtml(catId) {
-  const layout = PAPER_BLOCKS[catId];
+  const blocks = buildDynamicPaperBlocks(catId);
   const isDubu = catId === 4;
-  const list = state.items[catId] || [];
   const dateStr = state.date || todayStr();
 
-  const allByOrigMap = new Map();
-  const allByNameMap = new Map();
-  list.forEach(item => {
-    if (!item) return;
-    if (item.origName) allByOrigMap.set(norm(item.origName), item);
-    if (item.name) allByNameMap.set(norm(item.name), item);
-  });
-
-  const fixedSet = new Set();
-  [...layout.b1, ...layout.b2, ...layout.b3].forEach(r => {
-    if (!r[0]) return;
-    fixedSet.add(norm(r[0]));
-    const m = findAnySavedItem(r[0], allByOrigMap, allByNameMap);
-    if (m && m.name) fixedSet.add(norm(m.name));
-    if (m && m.origName) fixedSet.add(norm(m.origName));
-  });
-
-  /* 고정 표에 없는 추가/수정 품목 중 숨김이 아니고 수량이 있거나 커스텀인 항목만 비고에 표시 */
-  const extraItems = list.filter(x =>
-    x && !x.isHidden && x.name && !fixedSet.has(norm(x.name)) && !fixedSet.has(norm(x.origName || "")) &&
-    (num(x.stock) > 0 || num(x.order) > 0 || (isDubu && num(x.returnQty) > 0) || x.isCustom)
-  );
-
-  const rowCount = Math.max(layout.b1.length, layout.b2.length, layout.b3.length);
+  const rowCount = Math.max(blocks.b1.length, blocks.b2.length, blocks.b3.length);
   const rowsHtml = [];
   for (let i = 0; i < rowCount; i++) {
-    const b1 = layout.b1[i] || ["", ""];
-    const b2 = layout.b2[i] || ["", ""];
-    const b3 = layout.b3[i] || ["", ""];
+    const b1 = blocks.b1[i] || null;
+    const b2 = blocks.b2[i] || null;
+    const b3 = blocks.b3[i] || null;
     rowsHtml.push(`<tr>
-      ${renderPaperBlockCells(b1, allByOrigMap, allByNameMap, true, false, isDubu)}
-      ${renderPaperBlockCells(b2, allByOrigMap, allByNameMap, false, false, isDubu)}
-      ${renderPaperBlockCells(b3, allByOrigMap, allByNameMap, false, true, isDubu)}
+      ${renderPaperBlockItemCells(b1, true, false, isDubu)}
+      ${renderPaperBlockItemCells(b2, false, false, isDubu)}
+      ${renderPaperBlockItemCells(b3, false, true, isDubu)}
     </tr>`);
   }
 
-  const memoStr = extraItems.length
-    ? extraItems.map(x => {
+  /* 3블록 칸 수를 초과한 추가 품목만 하단 비고에 표시 */
+  const memoStr = blocks.overflowItems.length
+    ? blocks.overflowItems.map(x => {
         const parts = [];
         if (num(x.stock) > 0) parts.push(`재고 ${num(x.stock)}`);
         if (num(x.order) > 0) parts.push(`발주 ${num(x.order)}${x.unit || ""}`);
@@ -943,7 +783,6 @@ async function downloadActivePaperPng() {
   if (typeof html2canvas !== "function") {
     return alert("이미지 변환 라이브러리를 불러오지 못했습니다. PDF / 인쇄를 이용해 주세요.");
   }
-  /* PNG 저장 전 최신 품목 수정·숨김 상태 반영 */
   renderAllPaperSheets();
   const dateStr = state.date || todayStr();
   const targets = activePaperCat === "all" ? [1, 2, 3, 4] : [Number(activePaperCat)];
@@ -967,7 +806,6 @@ async function downloadActivePaperPng() {
 }
 
 function triggerPaperPdfPrint() {
-  /* PDF / 인쇄 전 최신 품목 수정·숨김 상태 반영 */
   renderAllPaperSheets();
   window.print();
 }
@@ -987,19 +825,19 @@ function addItem() {
   if (!name) return alert("품목명을 입력하세요.");
   state.items[col].push({id: uid(col), origName: name, name, unit, stock: 0, order: 0, returnQty: 0, isCustom: true, isHidden: false});
   $("addName").value = ""; refreshAll();
-  setStatus(`${COL_NAMES[col]}에 '${name}' 추가됨`);
+  setStatus(`${COL_NAMES[col]}에 '${name}' 추가됨 (▲▼ 이동으로 표 위치 조정 가능)`);
 }
 function moveItemStep(col, idx, d) {
   const list = state.items[col], t = idx + d;
   if (t < 0 || t >= list.length) return;
   const [m] = list.splice(idx, 1); list.splice(t, 0, m);
   refreshAll();
-  setStatus(`${COL_NAMES[col]} 순서 변경됨`);
+  setStatus(`${COL_NAMES[col]} 순서 변경됨 (종이 표에 즉시 반영)`);
 }
 function toggleHideItem(col, idx) {
   const t = state.items[col][idx]; if (!t) return;
   t.isHidden = !t.isHidden; refreshAll();
-  setStatus(`'${t.name}' ${t.isHidden ? "숨김" : "표시"} (표 자동 반영)`);
+  setStatus(`'${t.name}' ${t.isHidden ? "숨김" : "표시"} (표 순차 채움 반영)`);
 }
 function openEditItem(col, idx) {
   const t = state.items[col][idx]; if (!t) return;
