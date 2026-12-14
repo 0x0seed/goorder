@@ -28,7 +28,7 @@
   .page-wrap{display:flex;justify-content:center;padding:14px 10px 36px}
   .paper{
     width:210mm;min-height:297mm;background:#fff;
-    padding:9mm 8mm 8mm;
+    padding:8mm 7mm 7mm;
     box-shadow:0 4px 18px rgba(0,0,0,0.16);
     display:flex;flex-direction:column;
   }
@@ -47,51 +47,54 @@
   table.order-grid th,
   table.order-grid td{
     border:1px solid #374151;
-    padding:0 3px;
-    height:32px;
-    font-size:11px;
-    line-height:1.2;
+    padding:0 2px;
+    height:31px;
+    font-size:10.6px;
+    line-height:1.15;
     overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
   }
   table.order-grid th{
-    background:#e5e7eb;font-weight:800;text-align:center;height:28px;font-size:11px;
+    background:#e5e7eb;font-weight:800;text-align:center;height:27px;font-size:10.5px;
   }
 
   .b-end{border-right:1.8px solid #111827 !important}
   .b-start{border-left:1.8px solid #111827 !important}
 
-  col.c-name{width:17.3%}
-  col.c-unit{width:5.4%}
-  col.c-stock{width:5.3%}
-  col.c-order{width:5.33%}
+  col.c-name{width:14.8%}
+  col.c-unit{width:4.7%}
+  col.c-qty{width:4.61%}
 
   td.cell-name{
-    text-align:center;font-weight:700;letter-spacing:-0.4px;
+    text-align:center;font-weight:700;letter-spacing:-0.45px;
     background:#fff;
   }
-  td.cell-name.hi-grey{background:#d1d5db}
-  td.cell-name.hi-amber{background:#fcd34d}
+  td.cell-name.hi-grey{background:#e5e7eb}
 
-  td.cell-unit{text-align:center;font-size:10px;color:#1f2937;background:#fff}
-  td.cell-stock{text-align:center;font-weight:800;font-size:12px;background:#fff;cursor:pointer}
-  td.cell-order{text-align:center;font-weight:900;font-size:12px;background:#fef08a;cursor:pointer}
-  td.cell-stock.has-val{color:#111827}
-  td.cell-order.has-val{color:#b91c1c}
+  td.cell-unit{text-align:center;font-size:9.6px;color:#1f2937;background:#fff}
+  td.cell-stock,
+  td.cell-order,
+  td.cell-return{text-align:center;font-weight:800;font-size:11px;background:#fff;cursor:pointer}
   td.empty-slot{background:#fff}
+
+  /* 수량 상태별 색상: 재고만=노란색, 발주만=초록색, 재고+발주=파란색, 반품만=연분홍 */
+  td.st-stock{background:#fef9c3 !important;color:#111827}
+  td.st-order{background:#dcfce7 !important;color:#14532d}
+  td.st-both{background:#dbeafe !important;color:#1e3a8a}
+  td.st-return{background:#fce7f3 !important;color:#9d174d}
 
   .bottom-memo{
     margin-top:10px;
     border:1.5px solid #111827;
-    min-height:60px;
+    min-height:56px;
     padding:6px 10px;
     display:flex;align-items:center;justify-content:space-between;gap:8px;
     font-size:11.5px;
   }
   .memo-label{font-weight:800;color:#374151;white-space:nowrap}
-  .memo-text{flex:1;font-weight:800;font-size:12.5px;color:#111827;text-align:center}
+  .memo-text{flex:1;font-weight:800;font-size:12px;color:#111827;text-align:center}
 
   @media print{
-    @page{size:A4 portrait;margin:6mm}
+    @page{size:A4 portrait;margin:5mm}
     .toolbar{display:none!important}
     body{background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}
     .page-wrap{padding:0}
@@ -99,15 +102,15 @@
       width:100%;min-height:auto;margin:0;padding:0;box-shadow:none;
     }
     table.order-grid th,
-    table.order-grid td{height:30px;font-size:10.5px}
-    .bottom-memo{min-height:54px;margin-top:8px}
+    table.order-grid td{height:29px;font-size:10px}
+    .bottom-memo{min-height:50px;margin-top:8px}
   }
 </style>
 </head>
 <body>
   <div class="toolbar">
     <div class="toolbar-left">
-      <div class="toolbar-title">두부 발주표 (가로 3블록 양식)</div>
+      <div class="toolbar-title">두부 발주표 (가로 3블록 · 반품 포함)</div>
       <div class="toolbar-meta" id="metaInfo">불러오는 중...</div>
     </div>
     <div class="toolbar-actions">
@@ -126,15 +129,15 @@
 
       <table class="order-grid">
         <colgroup>
-          <col class="c-name"><col class="c-unit"><col class="c-stock"><col class="c-order">
-          <col class="c-name"><col class="c-unit"><col class="c-stock"><col class="c-order">
-          <col class="c-name"><col class="c-unit"><col class="c-stock"><col class="c-order">
+          <col class="c-name"><col class="c-unit"><col class="c-qty"><col class="c-qty"><col class="c-qty">
+          <col class="c-name"><col class="c-unit"><col class="c-qty"><col class="c-qty"><col class="c-qty">
+          <col class="c-name"><col class="c-unit"><col class="c-qty"><col class="c-qty"><col class="c-qty">
         </colgroup>
         <thead>
           <tr>
-            <th>품명</th><th>단위</th><th>재고</th><th class="b-end">발주</th>
-            <th class="b-start">품명</th><th>단위</th><th>재고</th><th class="b-end">발주</th>
-            <th class="b-start">품명</th><th>단위</th><th>재고</th><th>발주</th>
+            <th>품명</th><th>단위</th><th>재고</th><th>발주</th><th class="b-end">반품</th>
+            <th class="b-start">품명</th><th>단위</th><th>재고</th><th>발주</th><th class="b-end">반품</th>
+            <th class="b-start">품명</th><th>단위</th><th>재고</th><th>발주</th><th>반품</th>
           </tr>
         </thead>
         <tbody id="gridBody"></tbody>
@@ -153,18 +156,18 @@ const CAT_ID = 4;
 const CAT_LABEL = "두부";
 
 const BLOCK1 = [
-  ["도토리","판","hi-amber"],["청포","판"],["도토리 2kg","Box"],["청포 2kg","Box"],
+  ["도토리","판"],["청포","판"],["도토리 2kg","Box"],["청포 2kg","Box"],
   ["도토리 400g","EA"],["청포 400g","EA"],
-  ["곱슬이 3.5kg","Box","hi-amber"],["일자 3.5kg","Box","hi-amber"],["숙주 3.5kg","Box","hi-amber"],
+  ["곱슬이 3.5kg","Box"],["일자 3.5kg","Box"],["숙주 3.5kg","Box"],
   ["국산봉지 300g","EA"],["수입봉지 300g","EA"],["수입봉지 600g","EA"],
   ["숙주봉지 400g","EA"],["스프콩나물 340g","EA"],["찜용콩나물 350g","EA"]
 ];
 
 const BLOCK2 = [
-  ["순두부 400g","EA","hi-amber"],["연두부 300g","EA"],["황실두부 840g","EA"],
+  ["순두부 400g","EA"],["연두부 300g","EA"],["황실두부 840g","EA"],
   ["전성두부 450g","EA"],["수제두부 450g","EA"],
-  ["국산콩두부 550g","EA","hi-amber"],["국산콩두부 300g","EA"],["팩두부 3kg","Box"],
-  ["심층수 팩두부 340g","EA"],["심층수 팩두부 550g","EA","hi-amber"],["심층수 팩두부 850g","EA"],
+  ["국산콩두부 550g","EA"],["국산콩두부 300g","EA"],["팩두부 3kg","Box"],
+  ["심층수 팩두부 340g","EA"],["심층수 팩두부 550g","EA"],["심층수 팩두부 850g","EA"],
   ["심층수 팩두부 1kg","EA"],["심층수 팩두부 3kg","Box"],
   ["심층수 손두부 550g","EA"],["심층수 깨두부 550g","EA"]
 ];
@@ -198,6 +201,14 @@ function loadState() {
   return null;
 }
 
+function getStatusClass(s, o, r) {
+  if (s > 0 && o > 0) return "st-both";
+  if (o > 0) return "st-order";
+  if (s > 0) return "st-stock";
+  if (r > 0) return "st-return";
+  return "";
+}
+
 function editCell(itemName, unit, field) {
   if (!itemName) return;
   const state = loadState() || { date: todayStr(), items: { 1:[], 2:[], 3:[], 4:[] } };
@@ -205,13 +216,13 @@ function editCell(itemName, unit, field) {
   const list = state.items[CAT_ID];
   let found = list.find(x => norm(x.name) === norm(itemName));
   const cur = found ? num(found[field]) : 0;
-  const label = field === "stock" ? "재고" : "발주";
+  const label = field === "stock" ? "재고" : (field === "order" ? "발주" : "반품");
   const nextRaw = prompt(`[${itemName}] ${label} 수량 입력 (0이면 빈칸):`, String(cur));
   if (nextRaw === null) return;
   const nextVal = Math.max(0, Math.floor(Number(nextRaw) || 0));
 
   if (!found) {
-    found = { name: itemName, unit: unit || "EA", stock: 0, order: 0, isCustom: false, isHidden: false };
+    found = { name: itemName, unit: unit || "EA", stock: 0, order: 0, returnQty: 0, isCustom: false, isHidden: false };
     list.push(found);
   }
   found[field] = nextVal;
@@ -229,22 +240,27 @@ function renderBlockCells(slot, qtyMap, isFirstBlock, isLastBlock) {
       <td class="cell-name empty-slot${startCls}"></td>
       <td class="cell-unit empty-slot">${esc(unit || "")}</td>
       <td class="cell-stock empty-slot"></td>
-      <td class="cell-order empty-slot${endCls}"></td>
+      <td class="cell-order empty-slot"></td>
+      <td class="cell-return empty-slot${endCls}"></td>
     `;
   }
 
   const matched = qtyMap.get(norm(name));
   const s = matched ? num(matched.stock) : 0;
   const o = matched ? num(matched.order) : 0;
+  const r = matched ? num(matched.returnQty) : 0;
   const u = (matched && matched.unit) ? matched.unit : unit;
   const safeName = esc(name).replace(/'/g, "\\'");
   const safeUnit = esc(u).replace(/'/g, "\\'");
+  const stCls = getStatusClass(s, o, r);
+  const nameCls = stCls ? stCls : (hi || "");
 
   return `
-    <td class="cell-name ${hi || ""}${startCls}" title="${esc(name)}">${esc(name)}</td>
-    <td class="cell-unit">${esc(u)}</td>
-    <td class="cell-stock ${s > 0 ? "has-val" : ""}" onclick="editCell('${safeName}','${safeUnit}','stock')">${s > 0 ? s : ""}</td>
-    <td class="cell-order ${o > 0 ? "has-val" : ""}${endCls}" onclick="editCell('${safeName}','${safeUnit}','order')">${o > 0 ? o : ""}</td>
+    <td class="cell-name ${nameCls}${startCls}" title="${esc(name)}">${esc(name)}</td>
+    <td class="cell-unit ${stCls}">${esc(u)}</td>
+    <td class="cell-stock ${stCls}" onclick="editCell('${safeName}','${safeUnit}','stock')">${s > 0 ? s : ""}</td>
+    <td class="cell-order ${stCls}" onclick="editCell('${safeName}','${safeUnit}','order')">${o > 0 ? o : ""}</td>
+    <td class="cell-return ${stCls}${endCls}" onclick="editCell('${safeName}','${safeUnit}','returnQty')">${r > 0 ? r : ""}</td>
   `;
 }
 
@@ -265,7 +281,8 @@ function renderGrid() {
 
   const fixedSet = new Set([...BLOCK1, ...BLOCK2, ...BLOCK3].map(r => norm(r[0])).filter(Boolean));
   const extraItems = list.filter(x =>
-    x && !x.isHidden && x.name && !fixedSet.has(norm(x.name)) && (num(x.stock) > 0 || num(x.order) > 0 || x.isCustom)
+    x && !x.isHidden && x.name && !fixedSet.has(norm(x.name)) &&
+    (num(x.stock) > 0 || num(x.order) > 0 || num(x.returnQty) > 0 || x.isCustom)
   );
 
   const rowCount = Math.max(BLOCK1.length, BLOCK2.length, BLOCK3.length);
@@ -288,6 +305,7 @@ function renderGrid() {
       const parts = [];
       if (num(x.stock) > 0) parts.push(`재고 ${num(x.stock)}`);
       if (num(x.order) > 0) parts.push(`발주 ${num(x.order)}${x.unit || ""}`);
+      if (num(x.returnQty) > 0) parts.push(`반품 ${num(x.returnQty)}${x.unit || ""}`);
       return `${x.name}${parts.length ? ` (${parts.join(" / ")})` : ""}`;
     }).join("   |   ");
   } else {
