@@ -592,7 +592,7 @@ const PAPER_BLOCKS = {
       ["순두부 400g","EA"],["연두부 300g","EA"],["황실두부 840g","EA"],
       ["전성두부 450g","EA"],["수제두부 450g","EA"],
       ["국산콩두부 550g","EA"],["국산콩두부 300g","EA"],["팩두부 3kg","Box"],
-      ["심층수 팩두부 340g","EA"],["심층수 팩두부 550g","EA"],["심층수 팩두부 850g",["EA"]],
+      ["심층수 팩두부 340g","EA"],["심층수 팩두부 550g","EA"],["심층수 팩두부 850g","EA"],
       ["심층수 팩두부 1kg","EA"],["심층수 팩두부 3kg","Box"],
       ["심층수 손두부 550g","EA"],["심층수 깨두부 550g","EA"]
     ],
@@ -621,44 +621,13 @@ function todayStr() {
 }
 const defaultSheetNameForDate = d => `${d || todayStr()}_고척드림홈마트`;
 
-function buildOrderMapFromBlocks(catId) {
-  const layout = PAPER_BLOCKS[catId];
-  const map = new Map();
-  let idx = 1;
-  ["b1", "b2", "b3"].forEach(bk => {
-    (layout[bk] || []).forEach(slot => {
-      const n = norm(slot[0]);
-      if (n && !map.has(n)) map.set(n, idx++);
-    });
-  });
-  return map;
-}
-
-function syncItemOrderMeta(col) {
-  if (!state.itemOrder) state.itemOrder = {1:[],2:[],3:[],4:[]};
-  const orderMap = buildOrderMapFromBlocks(col);
-  const rankOf = item => {
-    const k1 = norm(item.origName || "");
-    const k2 = norm(item.name || "");
-    if (k1 && orderMap.has(k1)) return orderMap.get(k1);
-    if (k2 && orderMap.has(k2)) return orderMap.get(k2);
-    return 99999;
-  };
-  state.itemOrder[col] = state.items[col]
-    .slice()
-    .sort((a, b) => rankOf(a) - rankOf(b))
-    .map(x => norm(x.origName || x.name));
-}
-
 function freshState() {
   const items = {};
-  const itemOrder = {};
   [1,2,3,4].forEach(c => {
     items[c] = DEFAULT_ITEMS[c].map(([name, unit]) =>
       ({id: uid(c), origName: name, name, unit, stock: 0, order: 0, returnQty: 0, isCustom: false, isHidden: false}));
-    itemOrder[c] = DEFAULT_ITEMS[c].map(([name]) => norm(name));
   });
-  return {date: todayStr(), sheetName: defaultSheetNameForDate(todayStr()), items, itemOrder, history: {}};
+  return {date: todayStr(), sheetName: defaultSheetNameForDate(todayStr()), items, history: {}};
 }
 
 function loadState() {
@@ -678,7 +647,6 @@ function loadState() {
         if (!x.origName) x.origName = x.name;
         if (typeof x.returnQty !== "number") x.returnQty = num(x.returnQty);
       }));
-      s.itemOrder = s.itemOrder || {1:[],2:[],3:[],4:[]};
       s.history = s.history || {};
       return s;
     }
@@ -691,7 +659,6 @@ function persistState() {
   catch (e) { setStatus("⚠ 브라우저 저장 실패"); }
 }
 let state = loadState(), editingTarget = null, sheetTabsCache = [], activeMenu = 1, activePaperCat = "1";
-[1,2,3,4].forEach(c => { if (!state.itemOrder[c] || !state.itemOrder[c].length) syncItemOrderMeta(c); });
 persistState();
 const setStatus = m => $("statusText").textContent = m;
 const shouldPrintItem = x => !x.isHidden && (num(x.stock) > 0 || num(x.order) > 0 || num(x.returnQty) > 0 || !!x.isCustom);
@@ -786,7 +753,7 @@ $("menuNav").addEventListener("click", e => {
 $("searchBox").addEventListener("input", renderBoard);
 $("onlySel").addEventListener("change", renderBoard);
 
-/* ====== 종이 발주표 4종(야채1, 야채2, 청과, 두부) 렌더링 & 품명 수정/순서 자동 연동 ====== */
+/* ====== 종이 발주표 4종(야채1, 야채2, 청과, 두부) 렌더링: 숨김 반영 + 품명 수정 반영 ====== */
 function getBlockStatusClass(s, o, r) {
   if (s > 0 && o > 0) return "st-both";
   if (o > 0) return "st-order";
@@ -795,47 +762,16 @@ function getBlockStatusClass(s, o, r) {
   return "";
 }
 
-function getOrderedSlotsForCat(catId) {
-  const base = PAPER_BLOCKS[catId];
-  const allSlots = [...(base.b1 || []), ...(base.b2 || []), ...(base.b3 || [])];
-  const orderList = (state.itemOrder && Array.isArray(state.itemOrder[catId])) ? state.itemOrder[catId] : [];
-  if (!orderList.length) return base;
-
-  const rankMap = new Map();
-  orderList.forEach((key, idx) => { if (key && !rankMap.has(key)) rankMap.set(key, idx); });
-
-  /* 순서가 바뀐 슬롯들을 재배치 */
-  const rankedSlots = allSlots
-    .map((slot, pos) => ({ slot, pos, key: norm(slot[0]) }))
-    .filter(x => x.key && rankMap.has(x.key))
-    .sort((a, b) => (rankMap.get(a.key) - rankMap.get(b.key)) || (a.pos - b.pos))
-    .map(x => x.slot);
-
-  let rIdx = 0;
-  const rebuildBlock = blk => (blk || []).map(slot => {
-    const key = norm(slot[0]);
-    if (key && rankMap.has(key) && rIdx < rankedSlots.length) {
-      return rankedSlots[rIdx++];
-    }
-    return slot;
-  });
-
-  return {
-    b1: rebuildBlock(base.b1),
-    b2: rebuildBlock(base.b2),
-    b3: rebuildBlock(base.b3)
-  };
-}
-
-function findMatchingSavedItem(slotName, byOrigMap, byNameMap) {
+/* origName 또는 name으로 저장된 항목 찾기 (숨김 여부 포함) */
+function findAnySavedItem(slotName, allByOrigMap, allByNameMap) {
   const k = norm(slotName);
   if (!k) return null;
-  if (byOrigMap.has(k)) return byOrigMap.get(k);
-  if (byNameMap.has(k)) return byNameMap.get(k);
+  if (allByOrigMap.has(k)) return allByOrigMap.get(k);
+  if (allByNameMap.has(k)) return allByNameMap.get(k);
   return null;
 }
 
-function renderPaperBlockCells(slot, byOrigMap, byNameMap, isFirstBlock, isLastBlock, isDubu) {
+function renderPaperBlockCells(slot, allByOrigMap, allByNameMap, isFirstBlock, isLastBlock, isDubu) {
   const [rawName, unit, hi] = slot;
   const startCls = isFirstBlock ? "" : " b-start";
   const endCls = isLastBlock ? "" : " b-end";
@@ -850,7 +786,19 @@ function renderPaperBlockCells(slot, byOrigMap, byNameMap, isFirstBlock, isLastB
     `;
   }
 
-  const matched = findMatchingSavedItem(rawName, byOrigMap, byNameMap);
+  const matched = findAnySavedItem(rawName, allByOrigMap, allByNameMap);
+
+  /* 품목 관리에서 '숨김' 처리한 항목은 종이 표 칸을 빈칸으로 비움 */
+  if (matched && matched.isHidden) {
+    return `
+      <td class="pcell-name pempty-slot${startCls}"></td>
+      <td class="pcell-unit pempty-slot"></td>
+      <td class="pcell-stock pempty-slot"></td>
+      <td class="pcell-order pempty-slot${isDubu ? "" : endCls}"></td>
+      ${isDubu ? `<td class="pcell-return pempty-slot${endCls}"></td>` : ""}
+    `;
+  }
+
   const displayName = (matched && matched.name) ? matched.name : rawName;
   const s = matched ? num(matched.stock) : 0;
   const o = matched ? num(matched.order) : 0;
@@ -870,28 +818,29 @@ function renderPaperBlockCells(slot, byOrigMap, byNameMap, isFirstBlock, isLastB
 }
 
 function buildPaperSheetHtml(catId) {
-  const layout = getOrderedSlotsForCat(catId);
+  const layout = PAPER_BLOCKS[catId];
   const isDubu = catId === 4;
   const list = state.items[catId] || [];
   const dateStr = state.date || todayStr();
 
-  const byOrigMap = new Map();
-  const byNameMap = new Map();
+  const allByOrigMap = new Map();
+  const allByNameMap = new Map();
   list.forEach(item => {
-    if (!item || item.isHidden) return;
-    if (item.origName) byOrigMap.set(norm(item.origName), item);
-    if (item.name) byNameMap.set(norm(item.name), item);
+    if (!item) return;
+    if (item.origName) allByOrigMap.set(norm(item.origName), item);
+    if (item.name) allByNameMap.set(norm(item.name), item);
   });
 
   const fixedSet = new Set();
   [...layout.b1, ...layout.b2, ...layout.b3].forEach(r => {
     if (!r[0]) return;
     fixedSet.add(norm(r[0]));
-    const m = findMatchingSavedItem(r[0], byOrigMap, byNameMap);
+    const m = findAnySavedItem(r[0], allByOrigMap, allByNameMap);
     if (m && m.name) fixedSet.add(norm(m.name));
     if (m && m.origName) fixedSet.add(norm(m.origName));
   });
 
+  /* 고정 표에 없는 추가/수정 품목 중 숨김이 아니고 수량이 있거나 커스텀인 항목만 비고에 표시 */
   const extraItems = list.filter(x =>
     x && !x.isHidden && x.name && !fixedSet.has(norm(x.name)) && !fixedSet.has(norm(x.origName || "")) &&
     (num(x.stock) > 0 || num(x.order) > 0 || (isDubu && num(x.returnQty) > 0) || x.isCustom)
@@ -904,9 +853,9 @@ function buildPaperSheetHtml(catId) {
     const b2 = layout.b2[i] || ["", ""];
     const b3 = layout.b3[i] || ["", ""];
     rowsHtml.push(`<tr>
-      ${renderPaperBlockCells(b1, byOrigMap, byNameMap, true, false, isDubu)}
-      ${renderPaperBlockCells(b2, byOrigMap, byNameMap, false, false, isDubu)}
-      ${renderPaperBlockCells(b3, byOrigMap, byNameMap, false, true, isDubu)}
+      ${renderPaperBlockCells(b1, allByOrigMap, allByNameMap, true, false, isDubu)}
+      ${renderPaperBlockCells(b2, allByOrigMap, allByNameMap, false, false, isDubu)}
+      ${renderPaperBlockCells(b3, allByOrigMap, allByNameMap, false, true, isDubu)}
     </tr>`);
   }
 
@@ -994,6 +943,8 @@ async function downloadActivePaperPng() {
   if (typeof html2canvas !== "function") {
     return alert("이미지 변환 라이브러리를 불러오지 못했습니다. PDF / 인쇄를 이용해 주세요.");
   }
+  /* PNG 저장 전 최신 품목 수정·숨김 상태 반영 */
+  renderAllPaperSheets();
   const dateStr = state.date || todayStr();
   const targets = activePaperCat === "all" ? [1, 2, 3, 4] : [Number(activePaperCat)];
 
@@ -1016,13 +967,20 @@ async function downloadActivePaperPng() {
 }
 
 function triggerPaperPdfPrint() {
+  /* PDF / 인쇄 전 최신 품목 수정·숨김 상태 반영 */
+  renderAllPaperSheets();
   window.print();
 }
 
 /* ---------- 품목 관리 ---------- */
 function openItemManager() { $("itemManagerModal").style.display = "flex"; renderDeleteList(); }
 function closeModal(id) { $(id).style.display = "none"; }
-function refreshAll() { persistState(); renderBoard(); renderDeleteList(); }
+function refreshAll() {
+  persistState();
+  renderBoard();
+  renderDeleteList();
+  if ($("paperPrintModal").style.display === "flex") renderAllPaperSheets();
+}
 
 function addItem() {
   const col = Number($("addCol").value), name = $("addName").value.trim(), unit = $("addUnit").value.trim() || "박스";
@@ -1035,15 +993,13 @@ function moveItemStep(col, idx, d) {
   const list = state.items[col], t = idx + d;
   if (t < 0 || t >= list.length) return;
   const [m] = list.splice(idx, 1); list.splice(t, 0, m);
-  if (!state.itemOrder) state.itemOrder = {1:[],2:[],3:[],4:[]};
-  state.itemOrder[col] = list.map(x => norm(x.origName || x.name));
   refreshAll();
-  setStatus(`${COL_NAMES[col]} 순서 변경이 표에 반영됨`);
+  setStatus(`${COL_NAMES[col]} 순서 변경됨`);
 }
 function toggleHideItem(col, idx) {
   const t = state.items[col][idx]; if (!t) return;
   t.isHidden = !t.isHidden; refreshAll();
-  setStatus(`'${t.name}' ${t.isHidden ? "숨김" : "표시"}`);
+  setStatus(`'${t.name}' ${t.isHidden ? "숨김" : "표시"} (표 자동 반영)`);
 }
 function openEditItem(col, idx) {
   const t = state.items[col][idx]; if (!t) return;
@@ -1063,16 +1019,12 @@ function saveEditedItem() {
   t.name = name;
   t.unit = $("editUnitInput").value.trim() || "박스";
   refreshAll(); closeModal("editItemModal"); editingTarget = null;
-  setStatus(`'${name}' 수정됨 (표 자동 반영)`);
+  setStatus(`'${name}' 수정됨 (표·PNG·PDF 자동 반영)`);
 }
 function deleteItem(col, idx) {
   const t = state.items[col][idx]; if (!t) return;
   if (!confirm(`'${t.name}' 품목을 삭제할까요?`)) return;
   state.items[col].splice(idx, 1);
-  if (state.itemOrder && Array.isArray(state.itemOrder[col])) {
-    const k = norm(t.origName || t.name);
-    state.itemOrder[col] = state.itemOrder[col].filter(x => x !== k);
-  }
   refreshAll();
 }
 function renderDeleteList() {
